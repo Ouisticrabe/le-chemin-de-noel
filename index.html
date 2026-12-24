@@ -22,9 +22,24 @@ h1{font-family:Georgia,serif;font-weight:normal;font-size:2rem;margin:.3rem 0 .6
 .monde.fait{border:2px solid var(--gold)}
 .monde .badge{float:right;font-size:.8rem;font-weight:600;color:var(--green)}
 .pied{text-align:center;font-size:.85rem;color:#b9c6bf;margin-top:18px}
+.accueil{position:fixed;inset:0;background:rgba(10,18,15,.82);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.accueil[hidden]{display:none}
+.accueil .carte{background:var(--card);color:var(--ink);border-radius:20px;padding:24px 22px;max-width:440px;box-shadow:0 20px 50px rgba(0,0,0,.4);line-height:1.55}
+.accueil h2{font-family:Georgia,serif;font-weight:normal;font-size:1.5rem;margin:0 0 10px;text-align:center}
+.accueil p{margin:0 0 12px}
+.accueil button{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:999px;background:var(--green);color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
+<div class="accueil" id="accueil" hidden>
+  <div class="carte">
+    <h2>Bienvenue</h2>
+    <p>Ce jeu est un cadeau, qui se mérite pas à pas.</p>
+    <p>Il y a quatre mondes. Chacun commence par des niveaux à résoudre, puis une grille de 30 questions qui dévoile une image. Au bout de chaque monde, une surprise t'attend.</p>
+    <p>Pour ouvrir le monde suivant, termine le précédent. Ta progression reste sur cet appareil, et tu peux revenir au sommaire à tout moment.</p>
+    <button id="accueil-ok">C'est parti</button>
+  </div>
+</div>
 <main>
   <div class="kicker">Pour toi</div>
   <h1>Le chemin de Noël</h1>
@@ -55,6 +70,16 @@ function afficher() {
     return `<a class="monde${estFini ? " fait" : ""}" href="${m.href}">${badge}<div class="num">Monde ${i + 1}</div><div class="titre">${m.titre}</div><div class="etat">${etat}</div></a>`;
   }).join("");
 }
+function montrerAccueil() {
+  if (localStorage.getItem("noel-accueil-vu")) return;
+  const a = document.getElementById("accueil");
+  a.hidden = false;
+  document.getElementById("accueil-ok").addEventListener("click", () => {
+    localStorage.setItem("noel-accueil-vu", "1");
+    a.hidden = true;
+  });
+}
+montrerAccueil();
 afficher();
 </script>
 </body>
