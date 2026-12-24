@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le chalet de l'hiver</title>
+<title>Le chalet des neiges</title>
 <meta name="claude:search" content="Un monde d'une chasse au trésor de Noël : des niveaux à résoudre puis une grille de 30 questions qui dévoile une image. Ambiance festive et hivernale, en français, jouable sur téléphone.">
 <style>
 :root{--bg:#14231f;--bg2:#2d4a40;--card:#f7f1e6;--ink:#1d2b26;--rouge:#e0574f;--vert:#2f6b4f;--or:#d8b36a;--muted:#5f6e66}
@@ -169,7 +169,7 @@ details summary{cursor:pointer;color:#8a6a2a;margin:8px 0}
 <!-- Carte du monde -->
 <section id="ecran-carte" class="card hidden">
   <div class="kicker">Monde 4</div>
-  <h1>Le chalet de l'hiver</h1>
+  <h1>Le chalet des neiges</h1>
   <p class="center" id="resume-carte"></p>
   <div id="carte" class="bloc-carte"></div>
 </section>
@@ -233,7 +233,7 @@ details summary{cursor:pointer;color:#8a6a2a;margin:8px 0}
 const NOEL_TAQUIN = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500"><defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14233a"/><stop offset="1" stop-color="#2d4a70"/></linearGradient></defs><rect width="500" height="500" fill="url(#ciel)"/><g fill="#f4e7b5"><circle cx="40" cy="40" r="2.5"/><circle cx="120" cy="70" r="2"/><circle cx="60" cy="150" r="2.5"/><circle cx="180" cy="30" r="2"/><circle cx="300" cy="50" r="2.5"/><circle cx="460" cy="40" r="2"/><circle cx="470" cy="180" r="2.5"/><circle cx="30" cy="260" r="2"/><circle cx="420" cy="260" r="2.5"/><circle cx="90" cy="300" r="2"/><circle cx="460" cy="330" r="2"/></g><circle cx="410" cy="90" r="36" fill="#f4e7b5"/><circle cx="422" cy="80" r="32" fill="#2d4a70" opacity="0.35"/><polygon points="250,95 320,205 180,205" fill="#2f6b4f"/><polygon points="250,150 345,290 155,290" fill="#2f6b4f"/><polygon points="250,215 370,370 130,370" fill="#24583f"/><rect x="230" y="370" width="40" height="40" fill="#6b4a2b"/><polygon points="250,50 258,72 281,72 262,86 269,108 250,95 231,108 238,86 219,72 242,72" fill="#d8b36a"/><g><circle cx="225" cy="180" r="8" fill="#e0574f"/><circle cx="282" cy="180" r="8" fill="#4a7bd0"/><circle cx="205" cy="250" r="9" fill="#d8b36a"/><circle cx="260" cy="240" r="9" fill="#e0574f"/><circle cx="305" cy="265" r="9" fill="#b45fc9"/><circle cx="180" cy="320" r="9" fill="#4a7bd0"/><circle cx="240" cy="320" r="9" fill="#d8b36a"/><circle cx="300" cy="330" r="9" fill="#e0574f"/><circle cx="340" cy="340" r="9" fill="#d8b36a"/></g><path d="M0 410 Q125 380 250 405 T500 400 V500 H0Z" fill="#f7f9fc"/><rect x="80" y="420" width="70" height="55" fill="#e0574f"/><rect x="107" y="420" width="16" height="55" fill="#d8b36a"/><rect x="340" y="430" width="85" height="45" fill="#2f6b4f"/><rect x="377" y="430" width="11" height="45" fill="#d8b36a"/><rect x="190" y="440" width="50" height="35" fill="#4a7bd0"/><rect x="211" y="440" width="8" height="35" fill="#f7f9fc"/><g fill="#ffffff" opacity="0.85"><circle cx="60" cy="350" r="3"/><circle cx="440" cy="300" r="3"/><circle cx="150" cy="230" r="2.5"/><circle cx="390" cy="200" r="2.5"/><circle cx="20" cy="470" r="2.5"/><circle cx="470" cy="470" r="3"/></g></svg>`);
 
 const MONDE = {
-  "nom": "Le chalet de l'hiver",
+  "nom": "Le chalet des neiges",
   "cadeau": "un duo de soins",
   "fin": "<div class=\"voucher\"><h2>Un duo aux Cent Ciels</h2><div style=\"font-size:56px;line-height:1.2;margin:12px 0\" aria-hidden=\"true\">🧖‍♀️ 🧖‍♂️</div><div class=\"small\"><b>Les Cent Ciels</b> · 41 rue Vaubecour, Lyon 2ᵉ<br>Une parenthèse à deux : deux rituels initiation, 3&nbsp;h par personne (hammams, bains chauffés, sauna, espaces de repos et salon de thé). Peignoir, drap et claquettes prêtés sur place.<br>Valable du 4 janvier au 31 mars 2027 inclus. Réservation au 04 37 23 34 60. Accès réservé aux 18 ans et plus.</div></div>",
   "niveaux": [
@@ -365,8 +365,8 @@ const MONDE = {
     },
     {
       "type": "enigme",
-      "titre": "L'arrivée de Rookie",
-      "q": "Le jour où l'on a accueilli Rookie, Ringo a mordu Rémi et lui a laissé une trace. À quel endroit exactement ?",
+      "titre": "L'arrivée d'un nouveau chiot",
+      "q": "Le jour où l'on a accueilli un nouveau chiot, Ringo a mordu Rémi et lui a laissé une trace. À quel endroit exactement ?",
       "rep": [],
       "mots": [
         [
