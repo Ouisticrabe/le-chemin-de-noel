@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La table des souvenirs</title>
+<meta name="claude:search" content="Un monde d'une chasse au trésor de Noël : des niveaux à résoudre puis une grille de 30 questions qui dévoile une image. Ambiance festive et hivernale, en français, jouable sur téléphone.">
+<style>
+:root{--bg:#14231f;--bg2:#2d4a40;--card:#f7f1e6;--ink:#1d2b26;--rouge:#e0574f;--vert:#2f6b4f;--or:#d8b36a;--muted:#5f6e66}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at top,var(--bg2),var(--bg));color:var(--card);display:flex;justify-content:center;padding:20px 14px}
+main{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:Georgia,serif;font-weight:normal;font-size:1.7rem;margin:.2rem 0;text-align:center;line-height:1.2}
+.kicker{text-align:center;letter-spacing:.2em;font-size:.72rem;text-transform:uppercase;color:var(--or)}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+p{line-height:1.55;margin:0 0 10px}
+button{font:inherit;border:0;border-radius:999px;padding:12px 20px;background:var(--rouge);color:#fff;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(1.07)}
+button.ghost{background:transparent;color:#8a6a2a;border:1px solid #c9a660}
+button{min-height:44px}
+button:disabled{opacity:.45;cursor:not-allowed}
+#ecran-fin{padding-top:max(24px,env(safe-area-inset-top))}
+#ecran-fin h1{margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+input{width:100%;font:inherit;font-size:1.05rem;padding:13px;border-radius:12px;border:2px solid #d9cdb4;background:#fff;color:var(--ink);margin:6px 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.center{text-align:center}
+.hidden{display:none!important}
+.grille-img{position:relative;width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background-size:cover;background-position:center}
+.grille-cache{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr)}
+.cache{background:#1d2b26;opacity:.95;transition:opacity .6s}
+.cache.ouvert{opacity:0}
+
+.choix{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.choix-btn{background:#fff;color:var(--ink);border:2px solid #d9cdb4;border-radius:12px;padding:12px 14px;font:inherit;text-align:left;cursor:pointer}
+.choix-btn:hover{border-color:var(--or)}
+
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.popup-carte{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;max-width:440px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.popup-carte h2{font-family:Georgia,serif;font-weight:normal;margin:4px 0 10px;font-size:1.4rem}
+.erreur{color:#b53a33;min-height:1.3em;font-size:.95rem;margin-top:8px}
+.ok{color:var(--vert);min-height:1.3em;font-weight:600;margin-top:8px}
+.indices{margin-top:10px;font-style:italic;color:var(--muted)}
+.indices p{margin:4px 0}
+/* carte */
+.chemin{display:flex;flex-direction:column;align-items:center;gap:0;padding:10px 0}
+.noeud{position:relative;width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem;border:4px solid #0b1412;box-shadow:0 6px 0 rgba(0,0,0,.35);cursor:default;user-select:none}
+.noeud.fait{background:var(--or);color:var(--ink)}
+.noeud.dispo{background:var(--rouge);color:#fff;cursor:pointer;animation:pulse 1.4s infinite}
+.noeud.attente{background:#4a6b60;color:#fff;font-size:.8rem}
+.noeud.verrou{background:#333;color:#777}
+.noeud.chateau{width:96px;height:96px;font-size:2rem}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.lien{width:6px;height:34px;background:rgba(255,255,255,.25);border-radius:3px}
+.noeud-wrap{display:flex;flex-direction:column;align-items:center}
+.etiquette{font-size:.8rem;color:var(--card);margin-top:4px;min-height:1.1em;text-align:center}
+.bloc-carte{display:flex;flex-direction:column;align-items:center}
+/* mini-jeux */
+.grille-m{display:grid;gap:8px}
+.carte{aspect-ratio:1;border-radius:12px;background:var(--vert);display:flex;align-items:center;justify-content:center;font-size:1.6rem;cursor:pointer;user-select:none;border:2px solid rgba(255,255,255,.15)}
+.carte.ouverte{background:#fff;color:var(--ink)}
+.carte.trouvee{background:var(--or);color:var(--ink);opacity:.7}
+.grille-c{display:grid;gap:4px;justify-content:center;margin:0 auto}
+.tuile{width:100%;aspect-ratio:1;border-radius:10px;cursor:pointer;border:3px solid transparent}
+.tuile.sel{border-color:#fff;transform:scale(.92)}
+.score{display:flex;justify-content:space-between;font-weight:600;margin-bottom:10px}
+.taquin{display:grid;gap:6px;max-width:320px;margin:0 auto}
+.taq{aspect-ratio:1;border-radius:10px;background:var(--vert);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;cursor:pointer}
+.taq.vide{background:transparent;cursor:default}
+.taq.img{background-color:#24583f;border-radius:6px;font-size:0}
+.simon{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:300px;margin:12px auto}
+.pad{aspect-ratio:1;border-radius:18px;cursor:pointer;opacity:.55;transition:opacity .15s}
+.pad.on{opacity:1;filter:brightness(1.3)}
+/* fin */
+.voucher{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;border-left:6px solid var(--rouge)}
+.voucher h2{font-family:Georgia,serif;font-weight:normal;margin:0 0 8px;font-size:1.3rem}
+.voucher .small{font-size:.93rem;color:var(--muted);line-height:1.6}
+.voucher .small b{color:var(--ink)}
+/* bypass */
+#lettre{margin-top:6px;text-align:center}
+#lettre input{max-width:260px;margin:8px auto 0;display:block}
+@media print{body{background:#fff;color:#000}.noprint{display:none!important}}
+
+.pendu-mot{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.case-lettre{width:34px;height:42px;border-bottom:3px solid var(--or);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700}
+.clavier{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.touche{background:#fff;color:#2a2118;min-height:44px;border:1px solid #d9cdb4;border-radius:8px;padding:8px 0;font:inherit;font-weight:600;cursor:pointer}
+.touche:disabled{opacity:.35;cursor:default}
+.lum-grille{display:grid;gap:8px;max-width:320px;margin:12px auto}
+.lum{aspect-ratio:1;border-radius:10px;background:#2a2a2a;cursor:pointer;border:2px solid #444}
+.lum.on{background:#f5c95c;box-shadow:0 0 14px #f5c95c;border-color:#fff3c4}
+.code-ligne{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px 0}
+.code-slot{width:42px;height:42px;border-radius:50%;border:2px solid #c9a660;cursor:pointer}
+.code-retour{font-size:.95rem;min-width:70px;text-align:center}
+.intrus-grille{display:grid;gap:6px;max-width:360px;margin:12px auto;grid-template-columns:repeat(6,1fr)}
+.intrus-case{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:#fff;border:1px solid #e3d7bf;border-radius:8px;cursor:pointer}
+.intrus-case.ok{background:#d8ecd9;border-color:#2f6b4f}
+.ordre-choix{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.ordre-btn{background:#fff;border:2px solid #d9cdb4;border-radius:12px;padding:12px;font:inherit;cursor:pointer}
+.ordre-btn.fait{background:#d8ecd9;border-color:#2f6b4f}
+.aire{position:relative;height:300px;max-width:360px;margin:12px auto;background:linear-gradient(#17324a,#24583f);border-radius:14px;overflow:hidden}
+.flocon{position:absolute;font-size:1.8rem;cursor:pointer;user-select:none}
+
+.lab{display:grid;gap:0;margin:10px auto;max-width:340px;border:2px solid #c9a660}
+.lab div{aspect-ratio:1}
+.lab .mur{background:#2f6b4f}
+.lab .sol{background:#fff}
+.lab .brume{background:#16241d}
+.lab .moi{background:#e0574f;border-radius:50%;transform:scale(.7)}
+.lab .sortie{background:#f5c95c}
+.lab-cmd{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-top:10px}
+.lab-cmd button{padding:10px 0}
+.paires-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.paire{background:#fff;border:2px solid #d9cdb4;border-radius:12px;padding:12px 8px;font:inherit;cursor:pointer}
+.paire.sel{border-color:var(--or);background:#fff7e0}
+.paire.ok{background:#d8ecd9;border-color:#2f6b4f;cursor:default}
+.compte-grille{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:340px;margin:12px auto;font-size:1.6rem;text-align:center}
+</style>
+</head>
+<body>
+<main>
+
+<!-- Carte du monde -->
+<section id="ecran-carte" class="card hidden">
+  <div class="kicker">Monde 3</div>
+  <h1>La table des souvenirs</h1>
+  <p class="center" id="resume-carte"></p>
+  <div id="carte" class="bloc-carte"></div>
+</section>
+
+<!-- Niveau ouvert -->
+<section id="ecran-niveau" class="hidden">
+  <div class="row" style="margin-bottom:8px"><a href="index.html" class="ghost" style="text-decoration:none;padding:13px 22px;border-radius:999px;border:1px solid #c9a660;color:#8a6a2a;font-weight:600">Sommaire</a><button class="ghost" id="btn-retour">← Retour à la carte</button></div>
+  <div class="card">
+    <div class="kicker" id="num-niveau"></div>
+    <h1 id="titre-niveau"></h1>
+    <div id="zone-niveau"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="btn-indice1">Indice 1</button>
+      <button class="ghost" id="btn-indice2">Indice 2</button>
+      <button class="ghost" id="btn-indice3">Indice 3</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="ghost" id="btn-regles">? Comment jouer</button>
+      <button class="ghost" id="btn-passer">Passer le niveau (10 ★)</button>
+    </div>
+    <div class="indices" id="indices"></div>
+  </div>
+</section>
+
+<!-- Fin du monde -->
+<section id="ecran-fin" class="hidden">
+  <div class="kicker">Monde terminé</div>
+  <h1>Le couvert est mis</h1>
+  <div id="fin-cadeau"></div>
+  <div class="card center" style="margin-top:14px"><p>Le monde suivant t'attend. Reviens au sommaire pour le découvrir.</p><p style="margin-top:12px"><a href="index.html" style="color:#8a6a2a;font-weight:600">← Retour au sommaire</a></p></div>
+  <div class="center noprint" style="margin-top:12px"><button class="ghost" onclick="window.print()">Imprimer</button></div>
+</section>
+
+<!-- Pop-up « Comment jouer » -->
+<div id="popup" class="popup hidden">
+  <div class="popup-carte">
+    <div class="kicker" style="color:#8a6a2a">Comment jouer</div>
+    <h2 id="popup-titre"></h2>
+    <div id="popup-texte"></div>
+    <div class="center" style="margin-top:12px"><button id="popup-ok">Compris</button></div>
+  </div>
+</div>
+
+<!-- Bypass discret -->
+<div id="lettre" class="noprint">
+  <button class="ghost" id="btn-lettre" style="font-size:.8rem;padding:6px 12px">Lettre du Père Noël</button>
+  <form id="form-lettre" class="hidden">
+    <input id="code-lettre" autocomplete="off" placeholder="Code">
+  </form>
+  <div id="retour-lettre" class="erreur"></div>
+</div>
+
+</main>
+
+<script>
+/* ============ DONNÉES ============
+   Réponses stockées sous forme d'empreintes SHA-256 (réponse normalisée : minuscules,
+   sans accents, sans espaces ni ponctuation). */
+
+// Image du taquin, intégrée au code pour fonctionner sans fichier séparé
+const NOEL_TAQUIN = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500"><defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14233a"/><stop offset="1" stop-color="#2d4a70"/></linearGradient></defs><rect width="500" height="500" fill="url(#ciel)"/><g fill="#f4e7b5"><circle cx="40" cy="40" r="2.5"/><circle cx="120" cy="70" r="2"/><circle cx="60" cy="150" r="2.5"/><circle cx="180" cy="30" r="2"/><circle cx="300" cy="50" r="2.5"/><circle cx="460" cy="40" r="2"/><circle cx="470" cy="180" r="2.5"/><circle cx="30" cy="260" r="2"/><circle cx="420" cy="260" r="2.5"/><circle cx="90" cy="300" r="2"/><circle cx="460" cy="330" r="2"/></g><circle cx="410" cy="90" r="36" fill="#f4e7b5"/><circle cx="422" cy="80" r="32" fill="#2d4a70" opacity="0.35"/><polygon points="250,95 320,205 180,205" fill="#2f6b4f"/><polygon points="250,150 345,290 155,290" fill="#2f6b4f"/><polygon points="250,215 370,370 130,370" fill="#24583f"/><rect x="230" y="370" width="40" height="40" fill="#6b4a2b"/><polygon points="250,50 258,72 281,72 262,86 269,108 250,95 231,108 238,86 219,72 242,72" fill="#d8b36a"/><g><circle cx="225" cy="180" r="8" fill="#e0574f"/><circle cx="282" cy="180" r="8" fill="#4a7bd0"/><circle cx="205" cy="250" r="9" fill="#d8b36a"/><circle cx="260" cy="240" r="9" fill="#e0574f"/><circle cx="305" cy="265" r="9" fill="#b45fc9"/><circle cx="180" cy="320" r="9" fill="#4a7bd0"/><circle cx="240" cy="320" r="9" fill="#d8b36a"/><circle cx="300" cy="330" r="9" fill="#e0574f"/><circle cx="340" cy="340" r="9" fill="#d8b36a"/></g><path d="M0 410 Q125 380 250 405 T500 400 V500 H0Z" fill="#f7f9fc"/><rect x="80" y="420" width="70" height="55" fill="#e0574f"/><rect x="107" y="420" width="16" height="55" fill="#d8b36a"/><rect x="340" y="430" width="85" height="45" fill="#2f6b4f"/><rect x="377" y="430" width="11" height="45" fill="#d8b36a"/><rect x="190" y="440" width="50" height="35" fill="#4a7bd0"/><rect x="211" y="440" width="8" height="35" fill="#f7f9fc"/><g fill="#ffffff" opacity="0.85"><circle cx="60" cy="350" r="3"/><circle cx="440" cy="300" r="3"/><circle cx="150" cy="230" r="2.5"/><circle cx="390" cy="200" r="2.5"/><circle cx="20" cy="470" r="2.5"/><circle cx="470" cy="470" r="3"/></g></svg>`);
+
+const MONDE = {
+  "nom": "La table des souvenirs",
+  "cadeau": "brunch pour deux",
+  "fin": "<div class=\"voucher\"><img src=\"images/bon-brunch.png\" alt=\"Bon cadeau Casa Good Vibes : un brunch pour 2\" style=\"width:100%;border-radius:12px\"><div class=\"small\">Restaurant et coffee shop Casa Good Vibes. Le bon est à utiliser pendant sa période de validité.</div></div>",
+  "niveaux": [
+    {
+      "type": "labyrinthe",
+      "titre": "Le premier couloir",
+      "q": "Rejoins la sortie. Utilise les flèches du clavier ou les boutons.",
+      "carte": [
+        "#############",
+        "#S#.........#",
+        "#.#########.#",
+        "#.........#.#",
+        "#########.#.#",
+        "#.......#.#.#",
+        "#.#.#####.#.#",
+        "#.#.......#.#",
+        "#.#########.#",
+        "#.#...#.....#",
+        "#.#.#.#.###.#",
+        "#...#...#..E#",
+        "#############"
+      ],
+      "indices": [
+        "Suis un couloir jusqu'au bout avant de revenir en arrière.",
+        "La sortie est dans le coin opposé au départ.",
+        "Les couloirs longs mènent souvent à des impasses : regarde les bords."
+      ]
+    },
+    {
+      "type": "paires",
+      "titre": "Pays et capitales",
+      "q": "Relie chaque pays à sa capitale. Clique un pays, puis sa capitale.",
+      "paires": [
+        [
+          "Italie",
+          "Rome"
+        ],
+        [
+          "Japon",
+          "Tokyo"
+        ],
+        [
+          "Norvège",
+          "Oslo"
+        ],
+        [
+          "Belgique",
+          "Bruxelles"
+        ],
+        [
+          "Canada",
+          "Ottawa"
+        ],
+        [
+          "Espagne",
+          "Madrid"
+        ],
+        [
+          "Portugal",
+          "Lisbonne"
+        ]
+      ],
+      "leurres": [
+        "Lima",
+        "Séoul"
+      ],
+      "indices": [
+        "Oslo est une capitale scandinave.",
+        "Rome est en Italie, c'est facile.",
+        "Ottawa n'est pas à Toronto."
+      ]
+    },
+    {
+      "type": "compter",
+      "titre": "Compte les viennoiseries",
+      "q": "Combien de croissants 🥐 vois-tu dans la grille ?",
+      "cases": [
+        "🍞",
+        "🍩",
+        "🥐",
+        "🥨",
+        "🥐",
+        "🍞",
+        "🥯",
+        "🥯",
+        "🥐",
+        "🥖",
+        "🍞",
+        "🥨",
+        "🍩",
+        "🥯",
+        "🍩",
+        "🥨",
+        "🍩",
+        "🍞",
+        "🥖",
+        "🥨",
+        "🥐",
+        "🥖",
+        "🥐",
+        "🍞",
+        "🥖",
+        "🍞",
+        "🍞",
+        "🥖",
+        "🥨",
+        "🍩",
+        "🥖",
+        "🥐",
+        "🥐",
+        "🥐",
+        "🍩",
+        "🥐",
+        "🥖",
+        "🍞",
+        "🍩",
+        "🥨",
+        "🍩",
+        "🥨",
+        "🍩",
+        "🍩",
+        "🥐",
+        "🥐",
+        "🥨",
+        "🍞",
+        "🥯",
+        "🥖",
+        "🥐",
+        "🍩",
+        "🥯",
+        "🍩",
+        "🍩",
+        "🥖",
+        "🍞",
+        "🥯",
+        "🥖",
+        "🥐",
+        "🥨",
+        "🍩",
+        "🥖",
+        "🥖"
+      ],
+      "cible": "🥐",
+      "rep": [
+        "3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278",
+        "9553dc446f6338b70fe0cbf844d78cb726e2d8b3d9d692b20915f95689dd68db"
+      ],
+      "indices": [
+        "Compte ligne par ligne, de haut en bas.",
+        "Il y en a entre cinq et dix.",
+        "Les baguettes 🥖 ne comptent pas."
+      ]
+    },
+    {
+      "type": "enigme",
+      "titre": "L'arbre du sirop",
+      "q": "De quel arbre tire-t-on le sirop qui accompagne les crêpes au Canada ?",
+      "rep": [
+        "eb555077736f27157484ea1a6857ed0b7a197b94372e664e50fc712bf6e6f953",
+        "eb555077736f27157484ea1a6857ed0b7a197b94372e664e50fc712bf6e6f953"
+      ],
+      "indices": [
+        "C'est un arbre à feuilles palmées.",
+        "Il est le symbole du Canada.",
+        "Son nom commence par un É ou un E."
+      ]
+    },
+    {
+      "type": "paires",
+      "titre": "Fromages et régions",
+      "q": "Relie chaque fromage à sa région.",
+      "paires": [
+        [
+          "Comté",
+          "Franche-Comté"
+        ],
+        [
+          "Roquefort",
+          "Aveyron"
+        ],
+        [
+          "Reblochon",
+          "Savoie"
+        ],
+        [
+          "Munster",
+          "Alsace"
+        ],
+        [
+          "Brie",
+          "Île-de-France"
+        ],
+        [
+          "Cantal",
+          "Auvergne"
+        ],
+        [
+          "Maroilles",
+          "Nord"
+        ]
+      ],
+      "leurres": [
+        "Bretagne",
+        "Normandie"
+      ],
+      "indices": [
+        "Le Comté se fabrique à côté de Besançon.",
+        "Le Roquefort vient des causses du sud.",
+        "Le Munster porte le nom d'une vallée vosgienne."
+      ]
+    },
+    {
+      "type": "compter",
+      "titre": "Compte les pains",
+      "q": "Combien de baguettes 🥖 vois-tu dans la grille ?",
+      "cases": [
+        "🍞",
+        "🥖",
+        "🥖",
+        "🥨",
+        "🥐",
+        "🥞",
+        "🥯",
+        "🥯",
+        "🍩",
+        "🥞",
+        "🥞",
+        "🥖",
+        "🍩",
+        "🥖",
+        "🍞",
+        "🍞",
+        "🥨",
+        "🍩",
+        "🥯",
+        "🍩",
+        "🍩",
+        "🥖",
+        "🍩",
+        "🥖",
+        "🍞",
+        "🥞",
+        "🍞",
+        "🍩",
+        "🥖",
+        "🍩",
+        "🥖",
+        "🍞",
+        "🥖",
+        "🥯",
+        "🥨",
+        "🥯",
+        "🥨",
+        "🥞",
+        "🍞",
+        "🍞",
+        "🥯",
+        "🍩",
+        "🥯",
+        "🥖",
+        "🥞",
+        "🥐",
+        "🥨",
+        "🥨",
+        "🥨",
+        "🥐",
+        "🍩",
+        "🥐",
+        "🥯",
+        "🥐",
+        "🥐",
+        "🥞",
+        "🍞",
+        "🥖",
+        "🥨",
+        "🥯",
+        "🥖",
+        "🥖",
+        "🥖",
+        "🍩",
+        "🍞",
+        "🥐",
+        "🍩",
+        "🥖",
+        "🥐",
+        "🥯",
+        "🥐",
+        "🥨",
+        "🥯",
+        "🥐",
+        "🥖",
+        "🥞",
+        "🍞",
+        "🥯",
+        "🍩",
+        "🥖",
+        "🥞"
+      ],
+      "cible": "🥖",
+      "rep": [
+        "4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",
+        "2c941a05d3f2991295b64c6f17359d9c36fa0914655feba72f287a31874364d2"
+      ],
+      "indices": [
+        "Ne confonds pas avec les croissants 🥐.",
+        "Le compte est entre huit et douze.",
+        "Vérifie une colonne à la fois."
+      ]
+    },
+    {
+      "type": "labyrinthe",
+      "titre": "Le grand détour",
+      "q": "Même principe, sur une carte plus grande.",
+      "carte": [
+        "###################",
+        "#S#...............#",
+        "#.#########.#####.#",
+        "#...#.......#.....#",
+        "###.#.#######.#####",
+        "#...#.#...#...#...#",
+        "#.###.#.###.#####.#",
+        "#.....#.#...#.....#",
+        "#######.#.#####.#.#",
+        "#...#...#.#.....#.#",
+        "#.#.###.#.###.###.#",
+        "#.#.....#.#...#...#",
+        "#.#######.#.###.###",
+        "#.#.......#...#...#",
+        "#.#.#########.#####",
+        "#...#.......#.....#",
+        "#.#######.#.#####.#",
+        "#.........#......E#",
+        "###################"
+      ],
+      "indices": [
+        "Ne tourne pas en rond : note les impasses.",
+        "La sortie est en bas à droite.",
+        "Avance par petites étapes."
+      ]
+    },
+    {
+      "type": "enigme",
+      "titre": "L'anniversaire",
+      "q": "Pour l'anniversaire de Rémi, au restaurant Chez les gamins à Besançon, qu'est-ce qui nous a surpris au moment de payer l'addition ?",
+      "rep": [],
+      "mots": [
+        [
+          "par personne",
+          "pour deux",
+          "pour 2",
+          "deux personnes",
+          "par tête",
+          "par tete",
+          "deux fois",
+          "2 fois"
+        ]
+      ],
+      "indices": [
+        "C'était pour un anniversaire, dans un restaurant de Besançon.",
+        "Ça se passe au moment de payer.",
+        "Le prix affiché n'était pas celui qu'on croyait."
+      ]
+    },
+    {
+      "type": "paires",
+      "titre": "Ce qu'on mange",
+      "q": "Relie chaque plat à son pays d'origine.",
+      "paires": [
+        [
+          "Sushi",
+          "Japon"
+        ],
+        [
+          "Houmous",
+          "Liban"
+        ],
+        [
+          "Paella",
+          "Espagne"
+        ],
+        [
+          "Fondue",
+          "Suisse"
+        ],
+        [
+          "Tacos",
+          "Mexique"
+        ],
+        [
+          "Pad thaï",
+          "Thaïlande"
+        ],
+        [
+          "Kebab",
+          "Turquie"
+        ]
+      ],
+      "leurres": [
+        "Chine",
+        "Grèce"
+      ],
+      "indices": [
+        "Le sushi vient du pays du soleil levant.",
+        "La paella se prépare avec du riz et du safran.",
+        "La fondue se partage autour d'un caquelon."
+      ]
+    },
+    {
+      "type": "enigme",
+      "titre": "Le passage à niveau",
+      "q": "Un jour, on a sauté le passage à niveau de La Chaumusse. Avec quelle voiture étions-nous ?",
+      "rep": [],
+      "mots": [
+        [
+          "clio"
+        ]
+      ],
+      "indices": [
+        "Ça s'est passé sur la route, pas en ville.",
+        "C'est une voiture citadine, très répandue en France.",
+        "Son nom commence par un C."
+      ]
+    },
+    {
+      "type": "grille",
+      "titre": "Le secret du couvert",
+      "image": "images/grille-brunch.jpg",
+      "cases": 30,
+      "questions": [
+        {
+          "q": "Quel est le plus grand pays d'Europe par sa superficie ?",
+          "choix": [
+            "Ukraine",
+            "France",
+            "Russie",
+            "Allemagne"
+          ],
+          "rep": [
+            "43957bd286a5d435c496c5f9323dacdb34dc0f9b7fe50b582bf972f87b764227"
+          ]
+        },
+        {
+          "q": "Quelle épice est la plus chère au monde à poids égal ?",
+          "rep": [
+            "423d16ce8c066ceb5714dbb2f9d16eaa59e3571d0318367039755e7e64ceb32f"
+          ]
+        },
+        {
+          "q": "Quelle boisson fermentée est tirée de l'agave ?",
+          "rep": [
+            "779e6e7db9ae70c23eb9629c7fcda2d2b464c6e6eb300e2bf9ffc6035e65d301",
+            "779e6e7db9ae70c23eb9629c7fcda2d2b464c6e6eb300e2bf9ffc6035e65d301"
+          ]
+        },
+        {
+          "q": "Quel fromage italien est fabriqué à partir de lait de bufflonne ?",
+          "rep": [
+            "b5508392157fa1c40dcab78b7a43b66ece775fd4bbb6e04a1b426db2d42310d7",
+            "d3cd7c6d36121a20a6f11d51038139dbe0cb20cb6e95eb718d6989835c56a6d1"
+          ]
+        },
+        {
+          "q": "Quel pays produit le plus de café au monde ?",
+          "rep": [
+            "702193c21d081698e15666c474646768f652b928b857874d474c021876b37955",
+            "702193c21d081698e15666c474646768f652b928b857874d474c021876b37955"
+          ]
+        },
+        {
+          "q": "Comment s'appelle le pain plat indien cuit dans un tandoor ?",
+          "rep": [
+            "f697045c1c2d88a7a7fb9375301df5718dfd34f5f3860593edc4bfdf5085bf38",
+            "9b2d5b4678781e53038e91ea5324530a03f27dc1d0e5f6c9bc9d493a23be9de0"
+          ]
+        },
+        {
+          "q": "Quelle partie de la plante est le clou de girofle ?",
+          "choix": [
+            "bouton floral",
+            "bouton",
+            "fleur"
+          ],
+          "rep": [
+            "8d2631fd69fb701d2090dd9e0d6729d80ed2c2aadc80617a7b729a44e7c14a7b"
+          ]
+        },
+        {
+          "q": "Quel cépage donne les vins blancs de Sancerre ?",
+          "choix": [
+            "chardonnay",
+            "sauvignon",
+            "riesling",
+            "pinot"
+          ],
+          "rep": [
+            "22c8381cee2d9a5e508e508346f091bbbaea2e9401273e74822ed563938cd0c4"
+          ]
+        },
+        {
+          "q": "Dans quel pays le thé vert a-t-il été cultivé en premier ?",
+          "rep": [
+            "1aff284123666cf9938a9df6ae806f352c0f38f2b9c24de42eda6e1c595af4b4"
+          ]
+        },
+        {
+          "q": "Combien de grammes contient un kilogramme ?",
+          "rep": [
+            "40510175845988f13f6162ed8526f0b09f73384467fa855e1e79b44a56562a58",
+            "021eed46f8dbaf5f498c2a305541f7fd47f795b0dcb697b6b8a57e51f8756110"
+          ]
+        },
+        {
+          "q": "Quel est le plat espagnol à base de riz safrané ?",
+          "rep": [
+            "98b0a5b740f1099dc2ca50aa5e9ee0ca814eb135badc93681251f09e8012332e"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale du Portugal ?",
+          "rep": [
+            "7d55bc28283eb9e0cbc8ef1762b8448f94fdaa33809405db9824b1f5d370d5f3",
+            "2c146785580233f3c4e19fd78e568959883e0cc4b1a5d284682045522f89d8f8"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Bourgogne ?",
+          "rep": [
+            "72ffeed29436be9975e725623f807d16080deed397d62510abd79d7065fcb45d"
+          ]
+        },
+        {
+          "q": "Quelle vitamine la peau fabrique-t-elle sous l'effet du soleil ?",
+          "rep": [
+            "18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4",
+            "12dce0135799e8b9432f61d441ef578555fbe8a4a07c05fe92b0d5ac3278d495"
+          ]
+        },
+        {
+          "q": "Quel légume est l'ingrédient principal du gaspacho ?",
+          "rep": [
+            "cea70552116071b4ea769c41150f7f76c0e7673bfd6dc62453d507e41af9b529",
+            "0828c73dae1170ba8fbc14bd8099de2afc3fe7a990f4a0130f1fd6a7b2cc5893"
+          ]
+        },
+        {
+          "q": "Comment s'appelle le plat japonais de nouilles sautées ?",
+          "choix": [
+            "yakisoba"
+          ],
+          "rep": [
+            "da0883114377be62255ce7e588fc527b12227cb638d50dd283ee4ab1fda05615"
+          ]
+        },
+        {
+          "q": "Quelle est l'altitude du Mont Blanc, à peu près ?",
+          "choix": [
+            "4 208",
+            "4 809",
+            "3 976",
+            "5 100"
+          ],
+          "rep": [
+            "43eb64f59e486941b18ab12531dd6a4c6d5cc41f9f246effea3f923e619fd7e4"
+          ]
+        },
+        {
+          "q": "Quel est le cépage principal du Beaujolais ?",
+          "rep": [
+            "92f1af661c9c3b478627faa912b1ca9cf3817843b3f538f4871ed4207e86142b"
+          ]
+        },
+        {
+          "q": "Combien de cuillères à café contient une cuillère à soupe ?",
+          "rep": [
+            "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+            "a69cf3d89f86a8337ed4549d5f5726a7a88faff53fbd1e7fb323cf4b6c8bd865"
+          ]
+        },
+        {
+          "q": "Quel gâteau italien associe mascarpone et café ?",
+          "rep": [
+            "08b71ca4829075a84bbb9afd55f72abe8bcb30d88d6de51c2f8689aaca577610"
+          ]
+        },
+        {
+          "q": "Quel animal produit la laine mérinos ?",
+          "rep": [
+            "8a5ab128ba3c80dd613e204822e001c0d7e15e0a36a08198a6e5e4c759eb7054",
+            "b6a49da3566262e7f2e2dfd1b8f6b0b10d23b0124d0d9c0e1c00384bba2e6317"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Norvège ?",
+          "rep": [
+            "8e016391c88c77d6773deab343b91f53bb64bfbc9ca18101844cb84c3d01e561"
+          ]
+        },
+        {
+          "q": "Quel est le principal ingrédient du houmous ?",
+          "rep": [
+            "37fe9cbbfc3dbcf36bbad9f20d5b034cc246f61cd9f15a89bf0c0779d2c8ca71",
+            "80ac3e3a34ce77a2d02e94842de13c9ada0276ad88c64e34ffa9d195d249f7fd"
+          ]
+        },
+        {
+          "q": "Quelle est la boisson à base de feuilles de maté la plus populaire en Argentine ?",
+          "rep": [
+            "4e048fd2a62f1307866086e803e9be43f78a702d5df10831fbf434e7663ae0e7",
+            "4e048fd2a62f1307866086e803e9be43f78a702d5df10831fbf434e7663ae0e7"
+          ]
+        },
+        {
+          "q": "Quel est le nom du Mont sur lequel est bâti le Sacré-Cœur, à Paris ?",
+          "rep": [
+            "670d2e7feb9e3eb910a3d978da9f086a507deb7c7a6dd12e05d3847ae932f8a5"
+          ]
+        },
+        {
+          "q": "Quel plat provençal est fait de légumes superposés en couches ?",
+          "rep": [
+            "7011b12039b74a2748da225c9ee568e8fda4ff9771dce6b36b1950557e3f8d3c"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Hongrie ?",
+          "rep": [
+            "8ec71d0d6b17a5c960a214d88d720acc4d467d9d1f589edb3bdbf896b8d45537"
+          ]
+        },
+        {
+          "q": "De quelle région vient le fromage Comté ?",
+          "rep": [
+            "0eefc6123927fde584e5044913eb29e1fab02b5226a51bc5e324f626d0cf3728",
+            "0eefc6123927fde584e5044913eb29e1fab02b5226a51bc5e324f626d0cf3728",
+            "b53f9a608e7b6533267699400167d37cc9af2a2fb33a8ca154918a4b86b57bf0"
+          ]
+        },
+        {
+          "q": "Quel gâteau aux pommes se sert renversé ?",
+          "rep": [
+            "ffbf5c08ca56849cfdc82a2438bc8afa0e6f63b239d1f49d893fa83703555abe",
+            "c7aa78cac6b8499afbdb285b281ef88d9298bc8d1eed8a097ae7c2672d58d405"
+          ]
+        },
+        {
+          "q": "Quel est l'ingrédient principal de la quiche lorraine ?",
+          "rep": [
+            "1cff6f08e0d87eccd8ec2d0f867a93c487fc7deb4b345433bf8593a37bf038a1",
+            "5e5575e161559533e3e9e7d338319c393dcda9a84ff204edb32c1518acb48a76"
+          ]
+        },
+        {
+          "q": "Quelle ville est surnommée la capitale de la gastronomie française ?",
+          "rep": [
+            "f56206ec0f42e0474400bc38e96d4d0afb5a41fd462de98ef4ba4475445b02c8"
+          ]
+        },
+        {
+          "q": "Quel fromage italien frais est à cœur crémeux ?",
+          "rep": [
+            "12681f1ba4bca22e7efa5ed9d74f51df148ed51e4bb15dda295776567d01b36b"
+          ]
+        },
+        {
+          "q": "Quelle partie du crocus donne le safran ?",
+          "rep": [
+            "ad27102b58b7ce596b82f2771945b3fa981a439b798aa74be794c14adcee7af6",
+            "c5d3def31394ac456838e1f35de9744f3ac0922eb528c52d855488bf41c25e22"
+          ]
+        },
+        {
+          "q": "Quel cocktail brésilien mélange cachaça et citron vert ?",
+          "rep": [
+            "178f81a017f31f7c84cce11695e5e28fdbbc2a8f487d15d6378a7e42b79b72e7"
+          ]
+        },
+        {
+          "q": "Quelle crêpe ou galette est traditionnellement servie à la Chandeleur ?",
+          "rep": [
+            "11490be059cdd2d85da38e706f9cab758a4c8e6fb95103fc62884a239e9e3a69",
+            "11490be059cdd2d85da38e706f9cab758a4c8e6fb95103fc62884a239e9e3a69"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de l'Italie ?",
+          "rep": [
+            "a8a4c692b93bfde4d4a743e8191afce2141aaac9cd56b421037b455c7c7d16e0"
+          ]
+        },
+        {
+          "q": "Quel cidre est typique de Normandie ?",
+          "rep": [
+            "8a840221a24b85f29e6866752f1837378d46334d67264f030640cfcbe1d1d5bd",
+            "ddb5cdb69f366c1fe783671e4d6cf1f8fadae4324f9506791eed353626e91d7b"
+          ]
+        },
+        {
+          "q": "Quel plat japonais associe du riz vinaigré et du poisson cru ?",
+          "rep": [
+            "cf98f59c0c00358277374644241def187c6ff10d7d6a61bf0eb75bd4476344a3"
+          ]
+        },
+        {
+          "q": "Combien de grammes pèse un œuf moyen environ ?",
+          "choix": [
+            "30",
+            "45",
+            "60",
+            "90"
+          ],
+          "rep": [
+            "39fa9ec190eee7b6f4dff1100d6343e10918d044c75eac8f9e9a2596173f80c9"
+          ]
+        },
+        {
+          "q": "Quelle pâte légère, à base de blanc d'œuf et de sucre, sert à faire les macarons ?",
+          "rep": [
+            "7284e59214311167fdbd7425354b797f7763d486efb4f620d29528867a5126f8"
+          ]
+        },
+        {
+          "q": "Quelle région viticole entoure Bordeaux ?",
+          "rep": [
+            "478d0fe1f2409938f66f4031618a1a5626dd155a9469dde9455c7ec627d1c711",
+            "8a369e0de687a7f527446e3d8d2fc2a4c70df381959ae07d48f4fbd2dbeb70ff",
+            "c7952202475c602e69a9a0c415068969811aed2284c205da10a80341fb71d6ca"
+          ]
+        },
+        {
+          "q": "Quel est le fruit du cacaoyer ?",
+          "rep": [
+            "ca31eec9ab6088c05041c19bc3314295bbeef7e5386c4c3e3d70113c63662ab0",
+            "95163716f595838207178682af9d39338cd210925e98f9b5fa8169ce9a1b483b"
+          ]
+        },
+        {
+          "q": "Quel est le premier pays producteur de vanille ?",
+          "rep": [
+            "48a1b7dc93bad7588b460c84296cfe19ac8c3f72e68850c89a8d8830bc838938"
+          ]
+        },
+        {
+          "q": "Combien de bouteilles de vin contient un magnum ?",
+          "choix": [
+            "1",
+            "2",
+            "4",
+            "6"
+          ],
+          "rep": [
+            "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+          ]
+        },
+        {
+          "q": "Quelle région viticole produit le vin de Saint-Émilion ?",
+          "rep": [
+            "ba9f6e2cc358097447784531bc824d41b992d18579cc2f9314b788cbb948347f"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Suède ?",
+          "rep": [
+            "54d9e023f01000124d6e59eee72eaabb6ac6605a302963b50e0e3da37c21f454"
+          ]
+        },
+        {
+          "q": "Quelle sauce est faite de jaunes d'œufs et de beurre clarifié ?",
+          "rep": [
+            "8ac65ae7b60e4379674048396094936c94625df4a1106f89b9f14e225457fc2f",
+            "3d5762acc9c2b67397c2066fffa9492acdc09f46b710fb9d23ca600bf913fb81"
+          ]
+        },
+        {
+          "q": "Quel plat savoyard associe pommes de terre, crème, lardons et reblochon ?",
+          "rep": [
+            "1036169ad897a42e77b5954dd8bc48714b56acc9e639c804c602d80d86250116"
+          ]
+        },
+        {
+          "q": "Quel riz est traditionnellement utilisé pour le risotto ?",
+          "rep": [
+            "a730741a029c1d36402404991da14c08ae1182ac9bb24d71e7a8710ad85327d2",
+            "0dbd03ba2761b317a66bc8c6a23bfe9b9e6b2371b76e3db2de40b4da6b28bfde",
+            "518460f0a940722a6f4f725a9e610f22e09ad9fb49ac8fe5cdc42f6a03a67def"
+          ]
+        },
+        {
+          "q": "Quel chef lyonnais a donné son nom à un marché célèbre de Lyon ?",
+          "rep": [
+            "6dbe5f5cec2250bcf1e2e48ec14dc148ce90fe5d9821b870520d6c2f07c47115",
+            "1cd9b079048b9098570d46a2266a58d845a9f8e4236edcf5b374f5571970576a"
+          ]
+        },
+        {
+          "q": "Si Rémi disparaît pendant deux heures dans un centre commercial, où faut-il le chercher ?",
+          "choix": [
+            "Au rayon informatique",
+            "Au rayon chocolat",
+            "En train de comparer les prix sur Internet",
+            "Dehors, en train de finir ses pas"
+          ],
+          "rep": [
+            "21739f88e603ead783bc2be86dccb85a5bd8e9ec6cdb4452c96ec497811b7190"
+          ]
+        },
+        {
+          "q": "Si Rémi se réveille à minuit, quelle est sa première destination ?",
+          "choix": [
+            "Les toilettes",
+            "Le placard à chocolat",
+            "La salle de sport",
+            "Les toilettes puis le placard à chocolat"
+          ],
+          "rep": [
+            "317a19b5ee84cf324bf503d9218d7ca7d75a5083f2c1d2509bd2f87e6ce12fce"
+          ]
+        },
+        {
+          "q": "À partir de combien de cafés Rémi considère-t-il avoir abusé ?",
+          "choix": [
+            "10",
+            "12",
+            "14",
+            "Il n'existe pas de limite officielle"
+          ],
+          "rep": [
+            "930bc740e284745e2628d54aa6876e8ad2a0e38841e822631f1c34e67fb211c7"
+          ]
+        },
+        {
+          "q": "Quel aliment Rémi mange-t-il régulièrement en pleine nuit ?",
+          "rep": [
+            "8d16498453b03d4420d90362d71e6c36bb1564aeea53f36f206746e7cb5a5175",
+            "641c058a90cbbd1c6b53ce86899c1404ecac5825ff8f937c2870d1f198ca98f9"
+          ]
+        },
+        {
+          "q": "Quelle est, pour Rémi, la portion individuelle de pommes de terre ?",
+          "choix": [
+            "450 g",
+            "540 g",
+            "1 000 g",
+            "Un filet de 2,5 kg"
+          ],
+          "rep": [
+            "c01bc1c98c9199a1fd792c07e815569b0c178e64e23d26a513ac9da86cb6bcd1"
+          ]
+        },
+        {
+          "q": "Quel est ton dessert préféré ?",
+          "rep": [
+            "0f808ada99e2801fa2ba01da1cf1611b25143d3e9aaac14dfd37af941920a7cb",
+            "0f808ada99e2801fa2ba01da1cf1611b25143d3e9aaac14dfd37af941920a7cb",
+            "a50b8de4cc83e518bd74caf8cd1e4d40718e64d56898ff3a328e1561062ce2fc",
+            "a50b8de4cc83e518bd74caf8cd1e4d40718e64d56898ff3a328e1561062ce2fc"
+          ]
+        },
+        {
+          "q": "Quel est ton légume préféré ?",
+          "rep": [
+            "4585332c1f017cd69545e1b97b4713b7041e12a7950d9d026ea7eff65d3317ad",
+            "70832ea5e08591fc9143267942a676a19873acaf6e41d1aee667b6e289cf08b7",
+            "363ab4c828cfca6a0cfea4acc005a24c5ee9bb4e7f6804c4c15cc287fa640993",
+            "59cf0dd95cba8f61f0feb9a4144be015ce9f5933de799752b26778c3dcbfd80a"
+          ]
+        },
+        {
+          "q": "Quel est ton fruit préféré ?",
+          "rep": [
+            "6689a82b97c3fba43d84bb2f54734bcd7684a65e1ab599e93595b1dfd1d877cc"
+          ]
+        },
+        {
+          "q": "Quel est le nom du restaurant japonais que tu veux me proposer ?",
+          "rep": [
+            "3c80da5bce976e80401c4fd4ab3f367cf71262cae16e6285c592559e307ea45d",
+            "5adcc98cd2678ed47e63fd30d538660f7e18e23567910f30f3513d14946c3128"
+          ]
+        },
+        {
+          "q": "Quel est le principal ingrédient du guacamole ?",
+          "rep": [
+            "9a258d488bdc2474ae16ab0185c12b700f654e415c38cde80ecc591bbf3460c6"
+          ]
+        },
+        {
+          "q": "Quel pays est l'origine du sushi ?",
+          "rep": [
+            "d30474416c8d0021b99fd8240da9539f512203c67133d64a018761ec2a37daa8"
+          ]
+        },
+        {
+          "q": "Quelle farine sert à faire la pâte à crêpes traditionnelle bretonne ?",
+          "rep": [
+            "48ec544f54a675cded7b51148d88150e8fd6760ebbe688b60e3abc1ea43ca901",
+            "bd54e143ee37ae2b392fa8987d8ff35f433998d68241287ff425db79afb9826b"
+          ]
+        },
+        {
+          "q": "Quel est le principal ingrédient du risotto ?",
+          "rep": [
+            "0f3e78a6d912e2736240796f4968808e3b4753de3eabd4b827c55cf32e5eaf16",
+            "261f70628b1b8aaf4f857bf9e6ad5059f475522db7d26221db17a6811f7aec01"
+          ]
+        },
+        {
+          "q": "Quel fromage français est à pâte persillée ?",
+          "rep": [
+            "c00aa1dedde4660d1039c2e1b08cd28ab944bc200f05cdb0525d7233650494ad",
+            "50ab0299c6f88a48cb8e5a3f9122f7cc8ce015641a4f18cdeece9a75361a6ff1",
+            "c449c4de84acd760ac9ec8d493e896eb7e51cb0da090ae07324f2fd3d6132215"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de l'Autriche ?",
+          "rep": [
+            "86af5bb9041be105efc5408baf3bf99cc52982485845fec17ceaf8417ada965f"
+          ]
+        },
+        {
+          "q": "Quel pays est le plus grand producteur de thé ?",
+          "rep": [
+            "1aff284123666cf9938a9df6ae806f352c0f38f2b9c24de42eda6e1c595af4b4"
+          ]
+        },
+        {
+          "q": "Quelle est la boisson alcoolisée obtenue à partir de la distillation du jus de pomme ?",
+          "rep": [
+            "6a1128d06853379140e1da590f419547e87c360d040a56d35867bb55d4ef4669",
+            "8eccec38a3c4d39afc3dd2803055e7880872460ba8c8b4607d8e3d0b44c7e249"
+          ]
+        },
+        {
+          "q": "Comment s'appelle le pain traditionnel espagnol à base de tomate écrasée ?",
+          "rep": [
+            "95a6328f094dfe5fb7078e4a81cc2ca83076c42ec37207a19260e5dce6cf9b98",
+            "3f6400415483a3018bc5274831d2920d2d88caa7a375ea73942035e1c9132fa0"
+          ]
+        },
+        {
+          "q": "Quel est le nom du bouillon japonais à base de dashi et de miso ?",
+          "rep": [
+            "914ccee57b252e420137fa3f665c67482e5d9a95bb860ce17bcc78e1a06ac653",
+            "00d420b0be9428b55894d4fb68b08b353024bab621e560d1d3d02f0f9a79b5ca"
+          ]
+        },
+        {
+          "q": "Quel fromage italien est utilisé dans le tiramisu ?",
+          "rep": [
+            "4c13386250337c6690cf8dfcd9b498217077b575d275e912fcce205611094c30"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale du Danemark ?",
+          "rep": [
+            "aae17261dfe381f28fbd4a86d68d7f4be08031c425f95a0bcecfc759d876cb20"
+          ]
+        },
+        {
+          "q": "Quel vin blanc est produit en Alsace à partir du cépage gewurztraminer ?",
+          "rep": [
+            "0dcbd4ef68504a43d7b119e8c9d52879700eae739ee4afb04c59fb150f79844a",
+            "0dcbd4ef68504a43d7b119e8c9d52879700eae739ee4afb04c59fb150f79844a"
+          ]
+        },
+        {
+          "q": "Combien de médicaments Rémi a-t-il pris en Thaïlande ?",
+          "choix": [
+            "24",
+            "32",
+            "Tout le stock"
+          ],
+          "rep": [
+            "f488afbeaeb8a630410910aa54b742fc7a7e8bc3a33c356309c7fe4d5bc58f5f"
+          ]
+        },
+        {
+          "q": "Comment a-t-on renommé Rémi depuis la Thaïlande ?",
+          "rep": [
+            "ae6dde802933afc34eb86f6f34b06ae305c1424c73e6c49d56aa76c9faf35435"
+          ]
+        },
+        {
+          "q": "Combien de bananes Rémi a-t-il données aux éléphants ?",
+          "choix": [
+            "3",
+            "5",
+            "On pense une, mais on n'est pas sûr : il avait faim"
+          ],
+          "rep": [
+            "4c09c3e376ea9166adb2223897a59a6f41b234d4b53fedfcbae42e144627b0b5"
+          ]
+        },
+        {
+          "q": "Combien de souvenirs Amélie a-t-elle ramenés de Thaïlande ?",
+          "choix": [
+            "6",
+            "10",
+            "On n'a plus compté"
+          ],
+          "rep": [
+            "054b6a2a692921df7b19fa99e03ab399436425cf01cd2ff9c440d5e445429eea"
+          ]
+        },
+        {
+          "q": "Quelle phrase entend-on le plus chaque jour à l'appartement ?",
+          "rep": [
+            "d002c2ac41fcfffbd3acb90017d7552fa6baaf2e043dda7dd934d6e5b55f3ba0",
+            "4eb81fd0eeb6fa367156c9e6837dd03add2f144035d9ca19d6c3870badc1cf42",
+            "9e779782b5f10bada59ded3e3b9cd42666c8595108624644664440fed547c3ee",
+            "a59304694907b6d6e70e2b849987a77a0ffe181a01f2ada632e5e10dcc809aef"
+          ]
+        }
+      ],
+      "devine": [
+        "07829281031d4a33b91c92053c00006cdc245e0f3088263455fa4905f54aa391",
+        "60e6e6ee11c70a0b47c111cde2852ee2968f0b49c00dc0b269d384417ad70be4",
+        "b87df216d55b68a89f67a71f933e8f7b7480940baf5ff9a33bc0f9eb01da88e9",
+        "2eb907895dcb6c9d6b50ff4fa8bedfd761b4706b1508bffe76e0f85723d108df"
+      ],
+      "indices": [
+        "Chaque bonne réponse dévoile une case de l'image.",
+        "Il faut 22 bonnes réponses sur 30, ou deviner le cadeau à partir de l'image.",
+        "Une seule tentative par question : une erreur passe à la suivante."
+      ]
+    }
+  ]
+};
+
+
+
+
+
+
+const BYPASS = "90fa6e5c64784551be2adcecfcc9ca659e7659360d75d54d33027bb0b6cd1fde";
+
+/* ============ OUTILS ============ */
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const MIN = 60000;
+const heure = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
+// Coût en étoiles de chaque indice, dans l'ordre
+const COUTS_INDICES = [1, 2, 4];
+// Un niveau peut être passé en payant ce nombre d'étoiles
+const COUT_PASSAGE = 10;
+// Passer le temps d'attente entre deux niveaux
+const COUT_ATTENTE = 15;
+const aleat = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+/* SHA-256 écrit en JavaScript : marche partout, y compris depuis un fichier ouvert en local */
+const SHA_K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256Hex(texte) {
+  const octets = new TextEncoder().encode(texte);
+  const l = octets.length;
+  const taille = ((l + 9 + 63) >> 6) << 6;
+  const m = new Uint8Array(taille);
+  m.set(octets);
+  m[l] = 0x80;
+  const dv = new DataView(m.buffer);
+  const bits = l * 8;
+  dv.setUint32(taille - 4, bits >>> 0);
+  dv.setUint32(taille - 8, Math.floor(bits / 4294967296));
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const W = new Uint32Array(64);
+  for (let off = 0; off < taille; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i-15], 7) ^ rotr(W[i-15], 18) ^ (W[i-15] >>> 3);
+      const s1 = rotr(W[i-2], 17) ^ rotr(W[i-2], 19) ^ (W[i-2] >>> 10);
+      W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA_K[i] + W[i]) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    const v = [a, b, c, d, e, f, g, h];
+    H = H.map((x, i) => (x + v[i]) >>> 0);
+  }
+  return H.map(x => x.toString(16).padStart(8, '0')).join('');
+}
+function estBonne(saisie, liste) { return liste.includes(sha256Hex(norm(saisie))); }
+
+/* ============ ÉTAT (sauvegardé sur le téléphone si possible) ============
+   done : nombre de niveaux terminés
+   dispoA : moment où le niveau suivant devient jouable (timestamp)
+   ouvert : index du niveau ouvert, ou null
+   debut : moment d'ouverture du niveau ouvert (pour les indices)
+   qi : question en cours dans un quiz
+*/
+const CLE = 'noel-monde-3';
+let etat = { done: 0, dispoA: 0, ouvert: null, debut: null, qi: 0, fini: false, etoiles: 0, heuresVues: 0, lance: null, achats: {} };
+try { Object.assign(etat, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch (e) {}
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
+
+const L = MONDE.niveaux;
+
+function montrer(id) {
+  // Ne remonter en haut que lorsqu'on change vraiment d'écran (la carte se redessine chaque seconde)
+  const dejaAffiche = !$(id).classList.contains('hidden');
+  ['ecran-carte', 'ecran-niveau', 'ecran-fin'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  if (!dejaAffiche) window.scrollTo(0, 0);
+}
+
+/* ============ CARTE ============ */
+function estDispo(i) { return !etat.fini && i === etat.done && Date.now() >= etat.dispoA; }
+
+function rendreCarte() {
+  crediterHeures();
+  if (etat.fini) return montrer('ecran-fin');
+  montrer('ecran-carte');
+  const now = Date.now();
+  let h = '';
+  L.forEach((n, i) => {
+    let classe, texte = '', etiquette = '';
+    if (i < etat.done) { classe = 'fait'; texte = '✓'; }
+    else if (estDispo(i)) { classe = 'dispo'; texte = i + 1; etiquette = 'À jouer'; }
+    else if (i === etat.done) { classe = 'attente'; texte = mmss(etat.dispoA - now); etiquette = 'Ouvre dans'; }
+    else { classe = 'verrou'; texte = '?'; }
+    h += `<div class="noeud-wrap">
+      <div class="noeud ${classe}" data-i="${i}">${texte}</div>
+      <div class="etiquette">${etiquette || (i < etat.done ? n.titre : '')}</div>
+      ${classe === 'attente' ? `<button type="button" class="ghost btn-attente">Passer l'attente (${COUT_ATTENTE} ★)</button>` : ''}
+    </div>`;
+    if (i < L.length - 1) h += '<div class="lien"></div>';
+  });
+  h += `<div class="lien"></div><div class="noeud chateau verrou">🏰</div>`;
+  $('carte').innerHTML = h;
+  $('resume-carte').textContent = `★ ${etat.etoiles} étoile(s) · ` + (etat.done === 0
+    ? 'Clique sur un niveau pour commencer. Le suivant s\'ouvre après un délai aléatoire de 0 à 10 minutes.'
+    : `${etat.done} niveau(x) sur ${L.length} terminé(s).`);
+}
+
+function passerAttente() {
+  if (Date.now() >= etat.dispoA) return;
+  if (etat.etoiles < COUT_ATTENTE) {
+    $('resume-carte').textContent = `Il te faut ${COUT_ATTENTE} étoiles pour passer l'attente.`;
+    return;
+  }
+  etat.etoiles -= COUT_ATTENTE;
+  etat.dispoA = Date.now();
+  sauver();
+  rendreCarte();
+}
+
+$('carte').addEventListener('click', ev => {
+  if (ev.target.closest('.btn-attente')) return passerAttente();
+  const noeud = ev.target.closest('.noeud');
+  if (!noeud || !noeud.dataset.i) return;
+  const i = parseInt(noeud.dataset.i, 10);
+  if (estDispo(i)) ouvrirNiveau(i);
+});
+
+// Met à jour le compte à rebours chaque seconde
+setInterval(() => { if (!$('ecran-carte').classList.contains('hidden')) rendreCarte(); }, 1000);
+
+/* ============ NIVEAU ============ */
+function ouvrirNiveau(i) {
+  etat.ouvert = i;
+  etat.debut = etat.debut || Date.now();
+  etat.qi = 0;
+  sauver();
+  afficherNiveau();
+  montrerRegles(L[i]);
+}
+
+function afficherNiveau() {
+  const i = etat.ouvert;
+  if (i === null) return rendreCarte();
+  const n = L[i];
+  montrer('ecran-niveau');
+  $('num-niveau').textContent = `Niveau ${i + 1} sur ${L.length}`;
+  $('titre-niveau').textContent = n.titre;
+  $('zone-niveau').innerHTML = '';
+  crediterHeures();
+  majIndices();
+  afficherIndicesAchetes();
+  if (n.type === 'enigme') ecranEnigme(n);
+  if (n.type === 'quiz') ecranQuiz(n);
+  if (n.type === 'memory') ecranMemory(n);
+  if (n.type === 'match3') ecranMatch3(n);
+  if (n.type === 'simon') ecranSimon(n);
+  if (n.type === 'taquin') ecranTaquin(n);
+  if (n.type === 'pendu') ecranPendu(n);
+  if (n.type === 'lumieres') ecranLumieres(n);
+  if (n.type === 'code') ecranCode(n);
+  if (n.type === 'intrus') ecranIntrus(n);
+  if (n.type === 'ordre') ecranOrdre(n);
+  if (n.type === 'attrape') ecranAttrape(n);
+  if (n.type === 'labyrinthe') ecranLabyrinthe(n);
+  if (n.type === 'paires') ecranPaires(n);
+  if (n.type === 'compter') ecranCompter(n);
+  if (n.type === 'grille') ecranGrille(n);
+}
+
+$('btn-retour').addEventListener('click', () => { etat.ouvert = null; etat.debut = null; sauver(); rendreCarte(); });
+
+/* Indices payants : 1, 2 puis 4 étoiles, achetés une seule fois par niveau */
+function majIndices() {
+  const liste = (etat.achats || {})[etat.ouvert] || [];
+  ['btn-indice1', 'btn-indice2', 'btn-indice3'].forEach((id, k) => {
+    $(id).textContent = liste[k] ? `Indice ${k + 1} (acheté)` : `Indice ${k + 1} (${COUTS_INDICES[k]} ★)`;
+  });
+  $('btn-passer').textContent = `Passer le niveau (${COUT_PASSAGE} ★)`;
+}
+function afficherIndice(txt) {
+  const p = document.createElement('p');
+  p.textContent = txt;
+  $('indices').appendChild(p);
+}
+function afficherIndicesAchetes() {
+  $('indices').innerHTML = '';
+  const liste = (etat.achats || {})[etat.ouvert] || [];
+  L[etat.ouvert].indices.forEach((t, k) => { if (liste[k]) afficherIndice(t); });
+}
+function acheterIndice(k) {
+  const i = etat.ouvert;
+  etat.achats = etat.achats || {};
+  const liste = etat.achats[i] || [false, false, false];
+  if (liste[k]) { afficherIndicesAchetes(); return; }
+  if (etat.etoiles < COUTS_INDICES[k]) {
+    $('indices').innerHTML = `<p>Il te faut ${COUTS_INDICES[k]} étoile(s) pour cet indice. Tu en as ${etat.etoiles}.</p>`;
+    return;
+  }
+  etat.etoiles -= COUTS_INDICES[k];
+  liste[k] = true;
+  etat.achats[i] = liste;
+  sauver();
+  majIndices();
+  afficherIndicesAchetes();
+}
+function passerNiveau() {
+  if (etat.etoiles < COUT_PASSAGE) {
+    $('indices').innerHTML = `<p>Il te faut ${COUT_PASSAGE} étoiles pour passer ce niveau. Tu en as ${etat.etoiles}.</p>`;
+    return;
+  }
+  etat.etoiles -= COUT_PASSAGE;
+  niveauReussi(0);
+}
+$('btn-indice1').addEventListener('click', () => acheterIndice(0));
+$('btn-indice2').addEventListener('click', () => acheterIndice(1));
+$('btn-indice3').addEventListener('click', () => acheterIndice(2));
+$('btn-passer').addEventListener('click', passerNiveau);
+
+/* Étoiles : 1 par heure depuis le premier lancement, crédit sur les heures non encore comptées */
+function crediterHeures() {
+  if (!etat.lance) { etat.lance = Date.now(); sauver(); }
+  const h = Math.floor((Date.now() - etat.lance) / 3600000);
+  if (h > etat.heuresVues) {
+    etat.etoiles += h - etat.heuresVues;
+    etat.heuresVues = h;
+    sauver();
+  }
+}
+
+/* Pop-up « Comment jouer » */
+const REGLES = {
+  enigme: "Lis la question et tape ta réponse. Les majuscules, les accents et les espaces ne comptent pas.",
+  quiz: "Réponds aux questions une par une. Une mauvaise réponse fait reprendre le quiz au début.",
+  memory: "Retourne deux cartes. Si elles sont identiques, elles restent visibles. Sinon, elles se referment : retiens leur place.",
+  match3: "Clique une tuile, puis une tuile voisine pour les échanger. Trois tuiles identiques alignées disparaissent. Atteins le score avant la fin des coups.",
+  simon: "Regarde la séquence de couleurs qui s'allume, puis répète-la dans le même ordre en cliquant. Chaque tour ajoute une couleur.",
+  taquin: "Fais glisser une tuile voisine de la case vide dans la case vide. Le but est de reconstituer l'image complète.",
+  grille: "Une seule tentative par question. Chaque bonne réponse dévoile une case de l'image. Il faut 22 bonnes réponses, ou deviner le cadeau à partir de l'image, pour le débloquer.",
+  labyrinthe: "Rejoins la sortie. Un mur bloque le passage. Utilise les flèches du clavier ou les boutons.",
+  paires: "Clique un élément de gauche, puis son partenaire de droite. Un bon couple reste affiché en vert.",
+  compter: "Compte les éléments demandés dans la grille, puis tape le nombre. Les chiffres et les lettres sont acceptés.",
+  pendu: "Tape une lettre. Si elle est dans le mot, elle apparaît à sa place. Sinon, tu perds une vie. Si tu tombes à zéro, le mot repart de zéro.",
+  lumieres: "Le but est d'éteindre toutes les cases. Un clic change la case cliquée et ses voisines directes (haut, bas, gauche, droite).",
+  code: "Trouve le code secret. Chaque proposition donne deux indications : ● = bonne couleur à la bonne place, ○ = bonne couleur mal placée.",
+  intrus: "Trois cases ne sont pas comme les autres. Clique dessus pour les trouver. Un clic sur une case normale ne pénalise pas, mais ne compte pas.",
+  ordre: "Clique les éléments du plus ancien au plus récent. Une erreur remet tout à zéro.",
+  attrape: "Clique les flocons avant qu'ils ne disparaissent. Tu peux en rater quelques-uns, mais pas trop."
+};
+const RAPPEL_ETOILES = `Un indice donne une piste, pas la réponse. Il coûte 1, 2 ou 4 étoiles selon son rang. Tu gagnes 2 étoiles à chaque niveau réussi, et 1 étoile par heure de jeu. Tu peux aussi passer l'attente d'un niveau pour ${COUT_ATTENTE} étoiles, ou passer un niveau pour ${COUT_PASSAGE} étoiles.`;
+function montrerRegles(n) {
+  $('popup-titre').textContent = n.titre;
+  $('popup-texte').innerHTML = `<p>${REGLES[n.type]}</p><p>${RAPPEL_ETOILES}</p>`;
+  $('popup').classList.remove('hidden');
+}
+$('popup-ok').addEventListener('click', () => $('popup').classList.add('hidden'));
+$('btn-regles').addEventListener('click', () => montrerRegles(L[etat.ouvert]));
+
+
+function niveauReussi(etoilesGagnees = 2) {
+  const suivant = etat.done + 1;
+  etat.done = suivant;
+  etat.etoiles += etoilesGagnees;
+  // Le niveau suivant s'ouvre après un délai aléatoire entre 0 et 10 minutes
+  etat.dispoA = Date.now() + aleat(0, 10 * 60) * 1000;
+  etat.ouvert = null;
+  etat.debut = null;
+  etat.qi = 0;
+  if (etat.done >= L.length) etat.fini = true;
+  sauver();
+  rendreCarte();
+}
+
+/* ============ ÉNIGME ============ */
+// Réponse souple : la saisie doit contenir au moins une formulation de chaque groupe
+function motsCles(saisie, groupes) {
+  if (!groupes) return false;
+  const t = norm(saisie);
+  return groupes.every(g => g.some(m => t.includes(norm(m))));
+}
+function ecranEnigme(n) {
+  $('zone-niveau').innerHTML = `
+    <p>${n.q}</p>
+    <form id="f-e" autocomplete="off">
+      <input id="r-e" placeholder="Ta réponse" required>
+      <div class="row"><button type="submit">Valider</button></div>
+    </form>
+    <div class="erreur" id="e-e"></div>`;
+  $('f-e').addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (estBonne($('r-e').value, n.rep) || motsCles($('r-e').value, n.mots)) niveauReussi();
+    else $('e-e').textContent = "Ce n'est pas ça. Relis bien la question.";
+  });
+  $('r-e').focus();
+}
+
+/* ============ QUIZ ============ */
+function ecranQuiz(n) {
+  const q = n.qs[etat.qi];
+  $('zone-niveau').innerHTML = `
+    <p class="kicker" style="color:#8a6a2a">Question ${etat.qi + 1} sur ${n.qs.length}</p>
+    <p>${q.q}</p>
+    <form id="f-q" autocomplete="off">
+      <input id="r-q" placeholder="Ta réponse" required>
+      <div class="row"><button type="submit">Valider</button></div>
+    </form>
+    <div class="erreur" id="e-q"></div>`;
+  $('f-q').addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (estBonne($('r-q').value, q.rep)) {
+      etat.qi++;
+      if (etat.qi >= n.qs.length) { etat.qi = 0; niveauReussi(); }
+      else { sauver(); ecranQuiz(n); }
+    } else {
+      etat.qi = 0; sauver();
+      $('e-q').textContent = "Une réponse est fausse : le quiz reprend depuis la première question.";
+      setTimeout(() => { if (etat.ouvert !== null) ecranQuiz(n); }, 1400);
+    }
+  });
+  $('r-q').focus();
+}
+
+/* ============ MÉMOIRE ============ */
+function ecranMemory(n) {
+  const z = $('zone-niveau');
+  const total = n.paires.length * 2;
+  const cols = total <= 16 ? 4 : 6;
+  z.innerHTML = `<p>Retrouve toutes les paires.</p><div class="grille-m" id="g-m" style="grid-template-columns:repeat(${cols},1fr)"></div>`;
+  const cartes = [...n.paires, ...n.paires]
+    .map(e => ({ e, etat: 'fermee' }))
+    .sort(() => Math.random() - 0.5);
+  let ouvertes = [];
+  let trouvees = 0;
+  let bloque = false;
+  const dessiner = () => {
+    const g = $('g-m');
+    if (!g) return;
+    g.innerHTML = '';
+    cartes.forEach((c, idx) => {
+      const d = document.createElement('div');
+      d.className = 'carte ' + (c.etat === 'trouvee' ? 'trouvee' : (c.etat === 'ouverte' ? 'ouverte' : ''));
+      d.textContent = c.etat === 'fermee' ? '❄' : c.e;
+      d.addEventListener('click', () => clic(idx));
+      g.appendChild(d);
+    });
+  };
+  const clic = idx => {
+    const c = cartes[idx];
+    if (bloque || c.etat !== 'fermee') return;
+    c.etat = 'ouverte';
+    ouvertes.push(idx);
+    dessiner();
+    if (ouvertes.length === 2) {
+      const [a, b] = ouvertes.map(k => cartes[k]);
+      if (a.e === b.e) {
+        a.etat = 'trouvee'; b.etat = 'trouvee';
+        ouvertes = []; trouvees++;
+        dessiner();
+        if (trouvees === n.paires.length) setTimeout(niveauReussi, 500);
+      } else {
+        bloque = true;
+        setTimeout(() => {
+          cartes[ouvertes[0]].etat = 'fermee';
+          cartes[ouvertes[1]].etat = 'fermee';
+          ouvertes = []; bloque = false;
+          dessiner();
+        }, 900);
+      }
+    }
+  };
+  dessiner();
+}
+
+/* ============ MATCH-3 ============ */
+const N = 7;
+const COULEURS = ['#e0574f', '#2f6b4f', '#d8b36a', '#4a7bd0', '#b45fc9'];
+let plateau, sel, score, coups, cibleCourante, verrou;
+function randC() { return Math.floor(Math.random() * COULEURS.length); }
+function trouverMatches() {
+  const m = new Set();
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const v = plateau[r][c];
+    if (c <= N - 3 && v >= 0 && v === plateau[r][c + 1] && v === plateau[r][c + 2]) { m.add(r * N + c); m.add(r * N + c + 1); m.add(r * N + c + 2); }
+    if (r <= N - 3 && v >= 0 && v === plateau[r + 1][c] && v === plateau[r + 2][c]) { m.add(r * N + c); m.add((r + 1) * N + c); m.add((r + 2) * N + c); }
+  }
+  return [...m];
+}
+function gravite() {
+  for (let c = 0; c < N; c++) {
+    const col = [];
+    for (let r = N - 1; r >= 0; r--) if (plateau[r][c] >= 0) col.push(plateau[r][c]);
+    while (col.length < N) col.push(randC());
+    for (let r = N - 1; r >= 0; r--) plateau[r][c] = col[N - 1 - r];
+  }
+}
+function resoudre() {
+  let pts = 0, m;
+  while ((m = trouverMatches()).length) {
+    pts += m.length * 10;
+    m.forEach(i => { plateau[Math.floor(i / N)][i % N] = -1; });
+    gravite();
+  }
+  return pts;
+}
+function echanger(a, b) {
+  const r1 = Math.floor(a / N), c1 = a % N, r2 = Math.floor(b / N), c2 = b % N;
+  const t = plateau[r1][c1]; plateau[r1][c1] = plateau[r2][c2]; plateau[r2][c2] = t;
+}
+function ecranMatch3(n) {
+  cibleCourante = n.cible;
+  score = 0; coups = n.coups; sel = null; verrou = false;
+  plateau = [...Array(N)].map(() => [...Array(N)].map(randC));
+  resoudre();
+  $('zone-niveau').innerHTML = `
+    <div class="score"><span>Score : <b id="s-score">0</b> / ${cibleCourante}</span><span>Coups : <b id="s-coups">${coups}</b></span></div>
+    <div class="grille-c" id="g-c" style="grid-template-columns:repeat(${N},1fr);max-width:360px"></div>
+    <div class="erreur" id="e-c"></div>`;
+  dessinerMatch3();
+}
+function dessinerMatch3() {
+  const g = $('g-c');
+  if (!g) return;
+  g.innerHTML = '';
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const i = r * N + c;
+    const d = document.createElement('div');
+    d.className = 'tuile' + (sel === i ? ' sel' : '');
+    d.style.background = COULEURS[plateau[r][c]];
+    d.addEventListener('click', () => clicTuile(i));
+    g.appendChild(d);
+  }
+  $('s-score').textContent = score;
+  $('s-coups').textContent = coups;
+}
+function clicTuile(i) {
+  if (verrou) return;
+  if (sel === null) { sel = i; dessinerMatch3(); return; }
+  if (sel === i) { sel = null; dessinerMatch3(); return; }
+  const adj = Math.abs(Math.floor(sel / N) - Math.floor(i / N)) + Math.abs(sel % N - i % N) === 1;
+  if (!adj) { sel = i; dessinerMatch3(); return; }
+  const a = sel; sel = null;
+  echanger(a, i);
+  if (trouverMatches().length === 0) {
+    echanger(a, i);
+    $('e-c').textContent = "Ça n'aligne rien. Essaie une autre case.";
+    dessinerMatch3();
+    return;
+  }
+  $('e-c').textContent = '';
+  coups--;
+  score += resoudre();
+  dessinerMatch3();
+  if (score >= cibleCourante) {
+    verrou = true;
+    $('e-c').className = 'ok';
+    $('e-c').textContent = 'Bravo, le score est atteint !';
+    setTimeout(niveauReussi, 900);
+  } else if (coups <= 0) {
+    verrou = true;
+    $('e-c').className = 'erreur';
+    $('e-c').textContent = 'Plus de coups. Le niveau reprend depuis le début.';
+    setTimeout(() => { if (etat.ouvert !== null) ecranMatch3(L[etat.ouvert]); }, 1600);
+  }
+}
+
+/* ============ SIMON ============ */
+const SIMON_COULEURS = ['#e0574f', '#2f6b4f', '#d8b36a', '#4a7bd0'];
+function ecranSimon(n) {
+  let seq = [], pos = 0, montre = false, tour = 0;
+  $('zone-niveau').innerHTML = `
+    <p id="s-info"></p>
+    <div class="simon" id="s-pads">${SIMON_COULEURS.map((c, k) => `<div class="pad" data-k="${k}" style="background:${c}"></div>`).join('')}</div>
+    <div class="erreur" id="s-err"></div>`;
+  const pads = [...document.querySelectorAll('#s-pads .pad')];
+  const allumer = (k, ms) => new Promise(res => {
+    pads[k].classList.add('on');
+    setTimeout(() => { pads[k].classList.remove('on'); setTimeout(res, 250); }, ms);
+  });
+  const montrerSeq = async () => {
+    montre = true;
+    $('s-info').textContent = `Tour ${tour + 1} sur ${n.tours} : regarde bien…`;
+    await new Promise(r => setTimeout(r, 600));
+    for (const k of seq) await allumer(k, 500);
+    montre = false;
+    pos = 0;
+    $('s-info').textContent = `Tour ${tour + 1} sur ${n.tours} : à toi de jouer.`;
+  };
+  const tourSuivant = () => { seq.push(aleat(0, 3)); tour = seq.length - 1; montrerSeq(); };
+  const recommencer = () => { seq = []; tour = 0; $('s-err').textContent = "Raté ! La séquence repart de zéro."; setTimeout(() => { $('s-err').textContent = ''; tourSuivant(); }, 1200); };
+  pads.forEach(p => p.addEventListener('click', () => {
+    if (montre) return;
+    const k = parseInt(p.dataset.k, 10);
+    allumer(k, 200);
+    if (k !== seq[pos]) { recommencer(); return; }
+    pos++;
+    if (pos === seq.length) {
+      if (seq.length >= n.tours) { setTimeout(niveauReussi, 500); return; }
+      $('s-info').textContent = 'Bien joué ! Tour suivant…';
+      setTimeout(tourSuivant, 900);
+    }
+  }));
+  tourSuivant();
+}
+
+/* ============ TAQUIN ============ */
+function ecranTaquin(n) {
+  const S = n.taille, T = S * S;
+  const solution = [...Array(T - 1)].map((_, i) => i + 1).concat([0]);
+  let t = solution.slice();
+  // Mélange par coups légaux depuis l'état résolu : le puzzle reste toujours soluble
+  let vide = T - 1;
+  for (let k = 0; k < 400; k++) {
+    const r = Math.floor(vide / S), c = vide % S;
+    const voisins = [];
+    if (r > 0) voisins.push(vide - S);
+    if (r < S - 1) voisins.push(vide + S);
+    if (c > 0) voisins.push(vide - 1);
+    if (c < S - 1) voisins.push(vide + 1);
+    const j = voisins[aleat(0, voisins.length - 1)];
+    t[vide] = t[j]; t[j] = 0; vide = j;
+  }
+  $('zone-niveau').innerHTML = `<p>${n.image ? "Reconstitue l'image complète. La case vide peut bouger." : `Remets les tuiles dans l'ordre, de 1 à ${T - 1}, la case vide en bas à droite.`}</p><div class="taquin" id="g-t" style="grid-template-columns:repeat(${S},1fr);max-width:${S >= 5 ? 440 : 320}px"></div>`;
+  const dessiner = () => {
+    const g = $('g-t');
+    if (!g) return;
+    g.innerHTML = '';
+    t.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'taq' + (v === 0 ? ' vide' : '');
+      if (n.image && v !== 0) {
+        // Chaque tuile montre le morceau de l'image qui correspond à sa place d'origine
+        const k = v - 1, r = Math.floor(k / S), c = k % S;
+        d.classList.add('img');
+        d.style.backgroundImage = `url('${n.image}')`;
+        d.style.backgroundSize = `${S * 100}% ${S * 100}%`;
+        d.style.backgroundPosition = `${(c / (S - 1)) * 100}% ${(r / (S - 1)) * 100}%`;
+      } else {
+        d.textContent = v === 0 ? '' : v;
+      }
+      d.addEventListener('click', () => clic(i));
+      g.appendChild(d);
+    });
+  };
+  const clic = i => {
+    const v = t.indexOf(0);
+    const adj = Math.abs(Math.floor(v / S) - Math.floor(i / S)) + Math.abs(v % S - i % S) === 1;
+    if (!adj) return;
+    t[v] = t[i]; t[i] = 0;
+    dessiner();
+    if (t.every((x, k) => x === solution[k])) setTimeout(niveauReussi, 500);
+  };
+  dessiner();
+}
+
+
+/* ============ PENDU (lettres cachées par hachage) ============ */
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+function ecranPendu(n) {
+  const revele = Array(n.lettres.length).fill('');
+  const tapees = new Set();
+  let vies = n.vies;
+  const z = $('zone-niveau');
+  const dessiner = () => {
+    z.innerHTML = `
+      <p>${n.q}</p>
+      <div class="pendu-mot">${revele.map(l => `<span class="case-lettre">${l}</span>`).join('')}</div>
+      <p class="center">Vies : <b>${vies}</b></p>
+      <div class="clavier">${ALPHA.map(c => `<button type="button" class="touche" data-c="${c}" ${tapees.has(c) ? 'disabled' : ''}>${c}</button>`).join('')}</div>
+      <div class="erreur" id="e-p"></div>`;
+    z.querySelectorAll('.touche').forEach(b => b.addEventListener('click', () => essayer(b.dataset.c)));
+  };
+  const essayer = c => {
+    tapees.add(c);
+    const h = sha256Hex(norm(c));
+    let trouve = false;
+    n.lettres.forEach((x, i) => { if (x === h) { revele[i] = c; trouve = true; } });
+    if (!trouve) vies--;
+    if (revele.every(Boolean)) { dessiner(); setTimeout(niveauReussi, 500); return; }
+    if (vies <= 0) {
+      dessiner();
+      $('e-p').textContent = 'Plus de vies. Le mot repart de zéro.';
+      setTimeout(() => { if (etat.ouvert !== null) ecranPendu(n); }, 1500);
+      return;
+    }
+    dessiner();
+    if (!trouve) $('e-p').textContent = 'Cette lettre n\'est pas dans le mot.';
+  };
+  dessiner();
+}
+
+/* ============ LUMIÈRES (tout éteindre) ============ */
+function ecranLumieres(n) {
+  const S = n.taille;
+  const appuyer = (e, i) => {
+    const r = Math.floor(i / S), c = i % S;
+    [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([a, b]) => {
+      if (a >= 0 && a < S && b >= 0 && b < S) e[a * S + b] ^= 1;
+    });
+  };
+  // Mélange depuis l'état éteint : le puzzle reste toujours soluble
+  let e;
+  do {
+    e = Array(S * S).fill(0);
+    for (let k = 0; k < n.melanges; k++) appuyer(e, aleat(0, S * S - 1));
+  } while (e.every(x => x === 0));
+  $('zone-niveau').innerHTML = `<p>${n.q}</p><div class="lum-grille" id="g-l" style="grid-template-columns:repeat(${S},1fr)"></div>`;
+  const dessiner = () => {
+    const g = $('g-l');
+    if (!g) return;
+    g.innerHTML = '';
+    e.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'lum' + (v ? ' on' : '');
+      d.addEventListener('click', () => {
+        appuyer(e, i); dessiner();
+        if (e.every(x => x === 0)) setTimeout(niveauReussi, 500);
+      });
+      g.appendChild(d);
+    });
+  };
+  dessiner();
+}
+
+/* ============ CODE (type mastermind) ============ */
+function ecranCode(n) {
+  const secret = [...Array(n.pos)].map(() => aleat(0, n.couleurs.length - 1));
+  const essais = [];
+  let courant = Array(n.pos).fill(0);
+  const z = $('zone-niveau');
+  const retour = (proposition) => {
+    let bien = 0; const cS = {}, cP = {};
+    proposition.forEach((v, i) => { if (v === secret[i]) bien++; else { cP[v] = (cP[v] || 0) + 1; cS[secret[i]] = (cS[secret[i]] || 0) + 1; } });
+    let mal = 0; for (const k in cP) mal += Math.min(cP[k], cS[k] || 0);
+    return { bien, mal };
+  };
+  const dessiner = () => {
+    const lignes = essais.map(e => `<div class="code-ligne">${e.p.map(v => `<span class="code-slot" style="background:${n.couleurs[v]};cursor:default"></span>`).join('')}<span class="code-retour">● ${e.r.bien} ○ ${e.r.mal}</span></div>`).join('');
+    z.innerHTML = `
+      <p>${n.q}</p>
+      <p class="center">Essais : <b>${essais.length}</b> / ${n.essais}</p>
+      ${lignes}
+      <div class="code-ligne" id="ligne">${courant.map((v, i) => `<button type="button" class="code-slot" data-i="${i}" style="background:${n.couleurs[v]}"></button>`).join('')}</div>
+      <p class="center"><button type="button" id="b-code">Valider cette combinaison</button></p>
+      <div class="erreur" id="e-code"></div>`;
+    z.querySelectorAll('.code-slot[data-i]').forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.i; courant[i] = (courant[i] + 1) % n.couleurs.length; dessiner();
+    }));
+    $('b-code').addEventListener('click', () => {
+      const r = retour(courant);
+      essais.push({ p: courant.slice(), r });
+      if (r.bien === n.pos) { dessiner(); setTimeout(niveauReussi, 500); return; }
+      if (essais.length >= n.essais) {
+        dessiner();
+        $('e-code').textContent = 'Plus d\'essais. Le code change, on recommence.';
+        setTimeout(() => { if (etat.ouvert !== null) ecranCode(n); }, 1800);
+        return;
+      }
+      courant = Array(n.pos).fill(0);
+      dessiner();
+    });
+  };
+  dessiner();
+}
+
+/* ============ INTRUS (trouver les différents) ============ */
+function ecranIntrus(n) {
+  const total = n.taille * n.taille;
+  const pos = melanger([...Array(total).keys()]).slice(0, n.nombre);
+  const cases = [...Array(total)].map((_, i) => pos.includes(i) ? n.intrus : n.base);
+  const trouves = new Set();
+  $('zone-niveau').innerHTML = `<p>${n.q}</p><div class="intrus-grille" id="g-i"></div><p class="center">Intrus trouvés : <b id="n-i">0</b> / ${n.nombre}</p><div class="erreur" id="e-i"></div>`;
+  const g = $('g-i');
+  cases.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'intrus-case';
+    d.textContent = c;
+    d.addEventListener('click', () => {
+      if (trouves.has(i)) return;
+      if (pos.includes(i)) {
+        trouves.add(i); d.classList.add('ok');
+        $('n-i').textContent = trouves.size;
+        $('e-i').textContent = '';
+        if (trouves.size === n.nombre) setTimeout(niveauReussi, 500);
+      } else {
+        $('e-i').textContent = "Ce n'est pas un intrus. Regarde de plus près.";
+      }
+    });
+    g.appendChild(d);
+  });
+}
+
+/* ============ ORDRE (chronologie) ============ */
+function ecranOrdre(n) {
+  const items = melanger(n.items.map((t, i) => ({ t, i })));
+  let suivant = 0;
+  const z = $('zone-niveau');
+  const dessiner = () => {
+    z.innerHTML = `<p>${n.q}</p><div class="ordre-choix">${items.map((it, k) => it.fait ? '' : `<button type="button" class="ordre-btn" data-k="${k}">${it.t}</button>`).join('')}</div><div class="erreur" id="e-o"></div>`;
+    z.querySelectorAll('.ordre-btn').forEach(b => b.addEventListener('click', () => {
+      const it = items[+b.dataset.k];
+      if (it.i === suivant) {
+        it.fait = true; suivant++;
+        if (suivant === n.items.length) { dessiner(); setTimeout(niveauReussi, 500); return; }
+        dessiner();
+        $('e-o').className = 'ok'; $('e-o').textContent = 'Bon ordre, continue.';
+      } else {
+        items.forEach(x => x.fait = false); suivant = 0;
+        dessiner();
+        $('e-o').className = 'erreur'; $('e-o').textContent = 'Pas dans cet ordre. On repart du début.';
+      }
+    }));
+  };
+  dessiner();
+}
+
+/* ============ ATTRAPE (flocons) ============ */
+function ecranAttrape(n) {
+  const gen = (etat.gen = (etat.gen || 0) + 1);
+  $('zone-niveau').innerHTML = `<p>${n.q}</p><p class="center">Attrapés : <b id="a-n">0</b> / ${n.objectif} · Ratés : <b id="a-r">0</b> / ${n.tolerance}</p><div class="aire" id="aire"></div><div class="erreur" id="e-a"></div>`;
+  const aire = $('aire');
+  let attrapes = 0, rates = 0, lances = 0;
+  const finir = ok => {
+    if (ok) setTimeout(niveauReussi, 300);
+    else {
+      $('e-a').textContent = 'Trop de flocons ratés. On recommence.';
+      setTimeout(() => { if (etat.ouvert !== null && etat.gen === gen) ecranAttrape(n); }, 1600);
+    }
+  };
+  let fini = false;
+  const lancer = () => {
+    if (fini || etat.gen !== gen || etat.ouvert === null) return;
+    if (lances >= n.total) return;
+    lances++;
+    const d = document.createElement('div');
+    d.className = 'flocon';
+    d.textContent = '❄';
+    d.style.left = aleat(5, 85) + '%';
+    d.style.top = aleat(5, 75) + '%';
+    let actif = true;
+    d.addEventListener('click', () => {
+      if (!actif || fini) return;
+      actif = false; attrapes++; $('a-n').textContent = attrapes; d.remove();
+      if (attrapes >= n.objectif) { fini = true; finir(true); }
+    });
+    aire.appendChild(d);
+    setTimeout(() => {
+      if (!actif) return;
+      actif = false; d.remove();
+      rates++; $('a-r').textContent = rates;
+      if (rates > n.tolerance && !fini) { fini = true; finir(false); }
+    }, n.visible);
+    setTimeout(lancer, n.intervalle);
+  };
+  lancer();
+}
+
+
+/* ============ LABYRINTHE ============ */
+function ecranLabyrinthe(n) {
+  const R = n.carte.length, C = n.carte[0].length;
+  let pos = null;
+  n.carte.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === 'S') pos = [r, c]; }));
+  const vus = new Set();
+  const cle = (r, c) => r + ',' + c;
+  const z = $('zone-niveau');
+  z.innerHTML = `<p>${n.q}</p><div class="lab" id="lab" style="grid-template-columns:repeat(${C},1fr)"></div>
+    <div class="lab-cmd">
+      <span></span><button type="button" data-d="up" class="ghost">↑</button><span></span>
+      <button type="button" data-d="left" class="ghost">←</button><span></span><button type="button" data-d="right" class="ghost">→</button>
+      <span></span><button type="button" data-d="down" class="ghost">↓</button><span></span>
+    </div><div class="erreur" id="e-l"></div>`;
+  const dessiner = () => {
+    const g = $('lab');
+    if (!g) return;
+    g.innerHTML = '';
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      const ch = n.carte[r][c];
+      const d = document.createElement('div');
+      const proche = Math.abs(pos[0] - r) + Math.abs(pos[1] - c) <= 1;
+      if (!(proche || vus.has(cle(r, c)))) { d.className = 'brume'; g.appendChild(d); continue; }
+      d.className = ch === '#' ? 'mur' : (ch === 'E' ? 'sortie' : 'sol');
+      if (pos[0] === r && pos[1] === c) { const m = document.createElement('div'); m.className = 'moi'; m.style.width = '100%'; m.style.height = '100%'; d.appendChild(m); }
+      g.appendChild(d);
+    }
+  };
+  const bouger = d => {
+    const [dr, dc] = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] }[d];
+    const r = pos[0] + dr, c = pos[1] + dc;
+    if (r < 0 || c < 0 || r >= R || c >= C || n.carte[r][c] === '#') { $('e-l').textContent = 'Un mur bloque le passage.'; return; }
+    $('e-l').textContent = '';
+    pos = [r, c];
+    vus.add(cle(r, c));
+    dessiner();
+    if (n.carte[r][c] === 'E') setTimeout(niveauReussi, 400);
+  };
+  z.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => bouger(b.dataset.d)));
+  dessiner();
+  const clavier = ev => {
+    const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+    if (map[ev.key] && etat.ouvert !== null && document.getElementById('lab')) { ev.preventDefault(); bouger(map[ev.key]); }
+  };
+  if (window.__labClavier) document.removeEventListener('keydown', window.__labClavier);
+  window.__labClavier = clavier;
+  document.addEventListener('keydown', clavier);
+}
+
+/* ============ PAIRES (associer) ============ */
+function ecranPaires(n) {
+  const gauches = melanger(n.paires.map(p => p[0]));
+  const droites = melanger([...n.paires.map(p => p[1]), ...(n.leurres || [])]);
+  let sel = null, trouvees = 0;
+  const z = $('zone-niveau');
+  z.innerHTML = `<p>${n.q}</p><div class="paires-col"><div id="col-g"></div><div id="col-d"></div></div><div class="erreur" id="e-p2"></div>`;
+  const dessiner = () => {
+    $('col-g').innerHTML = gauches.map((t, i) => `<button type="button" class="paire${sel && sel.side === 'g' && sel.i === i ? ' sel' : ''}${t === null ? ' ok' : ''}" data-s="g" data-i="${i}">${t === null ? '✓' : t}</button>`).join('');
+    $('col-d').innerHTML = droites.map((t, i) => `<button type="button" class="paire${sel && sel.side === 'd' && sel.i === i ? ' sel' : ''}${t === null ? ' ok' : ''}" data-s="d" data-i="${i}">${t === null ? '✓' : t}</button>`).join('');
+    z.querySelectorAll('.paire:not(.ok)').forEach(b => b.addEventListener('click', () => clic(b.dataset.s, +b.dataset.i)));
+  };
+  const clic = (side, i) => {
+    if (!sel) { sel = { side, i }; dessiner(); return; }
+    if (sel.side === side) { sel = { side, i }; dessiner(); return; }
+    const g = side === 'g' ? i : sel.i, d = side === 'd' ? i : sel.i;
+    const gSel = side === 'g' ? i : sel.i, dSel = side === 'd' ? i : sel.i;
+    const ok = n.paires.some(([a, b]) => a === gauches[gSel] && b === droites[dSel]);
+    if (ok) {
+      gauches[gSel] = null; droites[dSel] = null; trouvees++;
+      $('e-p2').className = 'ok'; $('e-p2').textContent = 'Bon couple !';
+      sel = null; dessiner();
+      if (trouvees === n.paires.length) setTimeout(niveauReussi, 500);
+    } else {
+      $('e-p2').className = 'erreur'; $('e-p2').textContent = 'Ce n\'est pas le bon couple.';
+      sel = null; dessiner();
+    }
+  };
+  dessiner();
+}
+
+/* ============ COMPTER ============ */
+function ecranCompter(n) {
+  const z = $('zone-niveau');
+  z.innerHTML = `<p>${n.q}</p><div class="compte-grille">${n.cases.map(c => `<div>${c}</div>`).join('')}</div>
+    <form id="f-c" autocomplete="off"><input id="r-c" placeholder="Ton compte" required><div class="row"><button type="submit">Valider</button></div></form>
+    <div class="erreur" id="e-c2"></div>`;
+  $('f-c').addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (estBonne($('r-c').value, n.rep)) niveauReussi();
+    else $('e-c2').textContent = 'Ce n\'est pas le bon compte. Recompte.';
+  });
+  $('r-c').focus();
+}
+
+/* ============ GRILLE FINALE ============ */
+function melanger(tab) {
+  const t = tab.slice();
+  for (let i = t.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [t[i], t[j]] = [t[j], t[i]];
+  }
+  return t;
+}
+function gagnerGrille(n) {
+  etat.grille = null;
+  sauver();
+  niveauReussi(2);
+}
+const SEUIL_GRILLE = 22; // bonnes réponses nécessaires pour débloquer le cadeau (ou deviner l'image)
+const COUT_GRILLE = 15;  // étoiles pour débloquer le cadeau sans atteindre le seuil
+function ecranGrille(n) {
+  if (!etat.grille || !etat.grille.qs) {
+    etat.grille = { qs: melanger([...Array(n.questions.length).keys()]).slice(0, 30), qi: 0, bonnes: 0, revele: [], ordre: melanger([...Array(n.cases).keys()]), flash: null, bilan: false };
+  }
+  const g = etat.grille;
+  if (g.bilan) return ecranBilanGrille(n);
+  const q = n.questions[g.qs[g.qi]];
+  const cases = [...Array(n.cases)].map((_, i) => `<div class="cache${g.revele.includes(i) ? ' ouvert' : ''}"></div>`).join('');
+  // Question à choix multiples : les choix sont affichés, une seule réponse est acceptée
+  const saisie = q.choix
+    ? `<div class="choix">${q.choix.map((c, i) => `<button type="button" class="choix-btn" data-i="${i}">${c}</button>`).join('')}</div>`
+    : `<form id="f-g" autocomplete="off"><input id="r-g" placeholder="Ta réponse" required><div class="row"><button type="submit">Valider</button></div></form>`;
+  const flash = g.flash ? `<p class="${g.flash.ok ? 'ok' : 'erreur'}">${g.flash.texte}</p>` : '';
+  g.flash = null;
+  $('zone-niveau').innerHTML = `
+    <div class="grille-img" style="background-image:url('${n.image}')"><div class="grille-cache">${cases}</div></div>
+    <p class="center" style="margin-top:10px">Bonnes réponses : <b>${g.bonnes}</b> / ${SEUIL_GRILLE} nécessaires</p>
+    <p class="kicker" style="color:#8a6a2a">Question ${g.qi + 1} sur ${g.qs.length}</p>
+    ${flash}
+    ${q.image ? `<img src="${q.image}" alt="" style="width:100%;border-radius:12px;margin:6px 0">` : ''}
+    <p>${q.q}</p>
+    ${saisie}
+    <div class="erreur" id="e-g"></div>
+    ${blocDevine()}`;
+  // Une seule tentative par question : une erreur passe à la suivante
+  const traiter = valeur => {
+    const juste = estBonne(valeur, q.rep);
+    if (juste) { g.bonnes++; g.revele.push(g.ordre[g.revele.length]); }
+    g.flash = juste ? { ok: true, texte: 'Bonne réponse !' } : { ok: false, texte: 'Ce n\'est pas la bonne réponse.' };
+    g.qi++;
+    if (g.bonnes >= SEUIL_GRILLE) return gagnerGrille(n);
+    if (g.qi >= g.qs.length) g.bilan = true;
+    sauver();
+    ecranGrille(n);
+  };
+  if (q.choix) {
+    document.querySelectorAll('.choix-btn').forEach(b =>
+      b.addEventListener('click', () => traiter(q.choix[parseInt(b.dataset.i, 10)])));
+  } else {
+    $('f-g').addEventListener('submit', ev => { ev.preventDefault(); traiter($('r-g').value); });
+  }
+  branchDevine(n);
+}
+// Bloc « deviner le cadeau à partir de l'image »
+function blocDevine() {
+  return `<hr style="border:0;border-top:1px dashed #c9a660;margin:14px 0">
+    <p><b>Tu crois avoir deviné le cadeau ?</b></p>
+    <form id="f-devine" autocomplete="off">
+      <input id="r-devine" placeholder="Le cadeau est…">
+      <div class="row"><button type="submit" class="ghost">Je devine</button></div>
+    </form>
+    <div class="erreur" id="e-devine"></div>`;
+}
+function branchDevine(n) {
+  const f = $('f-devine');
+  if (!f) return;
+  f.addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (estBonne($('r-devine').value.replace(/^\s*(le|la|les|l'|un|une|du|de|des)\s*/i, ''), n.devine)) gagnerGrille(n);
+    else $('e-devine').textContent = "Ce n'est pas ça. Regarde bien l'image, ou réponds aux questions.";
+  });
+}
+function ecranBilanGrille(n) {
+  const g = etat.grille;
+  const cases = [...Array(n.cases)].map((_, i) => `<div class="cache${g.revele.includes(i) ? ' ouvert' : ''}"></div>`).join('');
+  $('zone-niveau').innerHTML = `
+    <div class="grille-img" style="background-image:url('${n.image}')"><div class="grille-cache">${cases}</div></div>
+    <p class="center" style="margin-top:10px">Tu as <b>${g.bonnes}</b> bonne(s) réponse(s) sur ${g.qs.length}. Il&nbsp;en&nbsp;fallait&nbsp;${SEUIL_GRILLE}.</p>
+    <div class="center" style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:12px">
+      <button type="button" id="b-debloque"${etat.etoiles >= COUT_GRILLE ? '' : ' disabled'}>Débloquer pour ${COUT_GRILLE} ★</button>
+      <button type="button" id="b-retente" class="ghost">Recommencer avec d'autres questions</button>
+    </div>
+    <p class="center">Tu as ${etat.etoiles} ★.</p>
+    <div class="erreur" id="e-bilan"></div>
+    ${blocDevine()}`;
+  $('b-debloque').addEventListener('click', () => {
+    if (etat.etoiles < COUT_GRILLE) { $('e-bilan').textContent = `Il te faut ${COUT_GRILLE} étoiles.`; return; }
+    etat.etoiles -= COUT_GRILLE;
+    gagnerGrille(n);
+  });
+  $('b-retente').addEventListener('click', () => { etat.grille = null; sauver(); ecranGrille(n); });
+  branchDevine(n);
+}
+$('fin-cadeau').innerHTML = MONDE.fin;
+
+/* ============ BYPASS ============ */
+$('btn-lettre').addEventListener('click', () => {
+  $('form-lettre').classList.toggle('hidden');
+  $('code-lettre').focus();
+});
+$('form-lettre').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (sha256Hex(norm($('code-lettre').value)) === BYPASS) {
+    $('code-lettre').value = '';
+    $('retour-lettre').className = 'ok';
+    $('retour-lettre').textContent = 'Passage accordé.';
+    setTimeout(() => {
+      $('retour-lettre').textContent = '';
+      if (etat.fini) return;
+      if (etat.ouvert !== null) { niveauReussi(0); return; }
+      etat.dispoA = 0; sauver(); rendreCarte();
+    }, 400);
+  } else {
+    $('retour-lettre').className = 'erreur';
+    $('retour-lettre').textContent = 'Rien à faire ici.';
+  }
+});
+
+/* ============ DÉMARRAGE ============ */
+if (etat.fini) montrer('ecran-fin');
+else if (etat.ouvert !== null) afficherNiveau();
+else rendreCarte();
+</script>
+</body>
+</html>

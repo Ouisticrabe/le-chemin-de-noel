@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'atelier du Père Noël</title>
+<meta name="claude:search" content="Un monde d'une chasse au trésor de Noël : des niveaux à résoudre puis une grille de 30 questions qui dévoile une image. Ambiance festive et hivernale, en français, jouable sur téléphone.">
+<style>
+:root{--bg:#14231f;--bg2:#2d4a40;--card:#f7f1e6;--ink:#1d2b26;--rouge:#e0574f;--vert:#2f6b4f;--or:#d8b36a;--muted:#5f6e66}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at top,var(--bg2),var(--bg));color:var(--card);display:flex;justify-content:center;padding:20px 14px}
+main{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:Georgia,serif;font-weight:normal;font-size:1.7rem;margin:.2rem 0;text-align:center;line-height:1.2}
+.kicker{text-align:center;letter-spacing:.2em;font-size:.72rem;text-transform:uppercase;color:var(--or)}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+p{line-height:1.55;margin:0 0 10px}
+button{font:inherit;border:0;border-radius:999px;padding:12px 20px;background:var(--rouge);color:#fff;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(1.07)}
+button.ghost{background:transparent;color:#8a6a2a;border:1px solid #c9a660}
+button{min-height:44px}
+button:disabled{opacity:.45;cursor:not-allowed}
+#ecran-fin{padding-top:max(24px,env(safe-area-inset-top))}
+#ecran-fin h1{margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+input{width:100%;font:inherit;font-size:1.05rem;padding:13px;border-radius:12px;border:2px solid #d9cdb4;background:#fff;color:var(--ink);margin:6px 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.center{text-align:center}
+.hidden{display:none!important}
+.grille-img{position:relative;width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background-size:cover;background-position:center}
+.grille-cache{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr)}
+.cache{background:#1d2b26;opacity:.95;transition:opacity .6s}
+.cache.ouvert{opacity:0}
+
+.choix{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.choix-btn{background:#fff;color:var(--ink);border:2px solid #d9cdb4;border-radius:12px;padding:12px 14px;font:inherit;text-align:left;cursor:pointer}
+.choix-btn:hover{border-color:var(--or)}
+
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.popup-carte{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;max-width:440px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.popup-carte h2{font-family:Georgia,serif;font-weight:normal;margin:4px 0 10px;font-size:1.4rem}
+.erreur{color:#b53a33;min-height:1.3em;font-size:.95rem;margin-top:8px}
+.ok{color:var(--vert);min-height:1.3em;font-weight:600;margin-top:8px}
+.indices{margin-top:10px;font-style:italic;color:var(--muted)}
+.indices p{margin:4px 0}
+/* carte */
+.chemin{display:flex;flex-direction:column;align-items:center;gap:0;padding:10px 0}
+.noeud{position:relative;width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem;border:4px solid #0b1412;box-shadow:0 6px 0 rgba(0,0,0,.35);cursor:default;user-select:none}
+.noeud.fait{background:var(--or);color:var(--ink)}
+.noeud.dispo{background:var(--rouge);color:#fff;cursor:pointer;animation:pulse 1.4s infinite}
+.noeud.attente{background:#4a6b60;color:#fff;font-size:.8rem}
+.noeud.verrou{background:#333;color:#777}
+.noeud.chateau{width:96px;height:96px;font-size:2rem}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.lien{width:6px;height:34px;background:rgba(255,255,255,.25);border-radius:3px}
+.noeud-wrap{display:flex;flex-direction:column;align-items:center}
+.etiquette{font-size:.8rem;color:var(--card);margin-top:4px;min-height:1.1em;text-align:center}
+.bloc-carte{display:flex;flex-direction:column;align-items:center}
+/* mini-jeux */
+.grille-m{display:grid;gap:8px}
+.carte{aspect-ratio:1;border-radius:12px;background:var(--vert);display:flex;align-items:center;justify-content:center;font-size:1.6rem;cursor:pointer;user-select:none;border:2px solid rgba(255,255,255,.15)}
+.carte.ouverte{background:#fff;color:var(--ink)}
+.carte.trouvee{background:var(--or);color:var(--ink);opacity:.7}
+.grille-c{display:grid;gap:4px;justify-content:center;margin:0 auto}
+.tuile{width:100%;aspect-ratio:1;border-radius:10px;cursor:pointer;border:3px solid transparent}
+.tuile.sel{border-color:#fff;transform:scale(.92)}
+.score{display:flex;justify-content:space-between;font-weight:600;margin-bottom:10px}
+.taquin{display:grid;gap:6px;max-width:320px;margin:0 auto}
+.taq{aspect-ratio:1;border-radius:10px;background:var(--vert);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;cursor:pointer}
+.taq.vide{background:transparent;cursor:default}
+.taq.img{background-color:#24583f;border-radius:6px;font-size:0}
+.simon{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:300px;margin:12px auto}
+.pad{aspect-ratio:1;border-radius:18px;cursor:pointer;opacity:.55;transition:opacity .15s}
+.pad.on{opacity:1;filter:brightness(1.3)}
+/* fin */
+.voucher{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;border-left:6px solid var(--rouge)}
+.voucher h2{font-family:Georgia,serif;font-weight:normal;margin:0 0 8px;font-size:1.3rem}
+.voucher .small{font-size:.93rem;color:var(--muted);line-height:1.6}
+.voucher .small b{color:var(--ink)}
+/* bypass */
+#lettre{margin-top:6px;text-align:center}
+#lettre input{max-width:260px;margin:8px auto 0;display:block}
+@media print{body{background:#fff;color:#000}.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- Carte du monde -->
+<section id="ecran-carte" class="card hidden">
+  <div class="kicker">Monde 1</div>
+  <h1>L'atelier du Père Noël</h1>
+  <p class="center" id="resume-carte"></p>
+  <div id="carte" class="bloc-carte"></div>
+</section>
+
+<!-- Niveau ouvert -->
+<section id="ecran-niveau" class="hidden">
+  <div class="row" style="margin-bottom:8px"><a href="index.html" class="ghost" style="text-decoration:none;padding:13px 22px;border-radius:999px;border:1px solid #c9a660;color:#8a6a2a;font-weight:600">Sommaire</a><button class="ghost" id="btn-retour">← Retour à la carte</button></div>
+  <div class="card">
+    <div class="kicker" id="num-niveau"></div>
+    <h1 id="titre-niveau"></h1>
+    <div id="zone-niveau"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="btn-indice1">Indice 1</button>
+      <button class="ghost" id="btn-indice2">Indice 2</button>
+      <button class="ghost" id="btn-indice3">Indice 3</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="ghost" id="btn-regles">? Comment jouer</button>
+      <button class="ghost" id="btn-passer">Passer le niveau (10 ★)</button>
+    </div>
+    <div class="indices" id="indices"></div>
+  </div>
+</section>
+
+<!-- Fin du monde -->
+<section id="ecran-fin" class="hidden">
+  <div class="kicker">Monde terminé</div>
+  <h1>Le coffre de l'atelier s'ouvre</h1>
+  <div id="fin-cadeau"></div>
+  <div class="card center" style="margin-top:14px"><p>Le monde suivant t'attend. Reviens au sommaire pour le découvrir.</p><p style="margin-top:12px"><a href="index.html" style="color:#8a6a2a;font-weight:600">← Retour au sommaire</a></p></div>
+  <div class="center noprint" style="margin-top:12px"><button class="ghost" onclick="window.print()">Imprimer</button></div>
+</section>
+
+<!-- Pop-up « Comment jouer » -->
+<div id="popup" class="popup hidden">
+  <div class="popup-carte">
+    <div class="kicker" style="color:#8a6a2a">Comment jouer</div>
+    <h2 id="popup-titre"></h2>
+    <div id="popup-texte"></div>
+    <div class="center" style="margin-top:12px"><button id="popup-ok">Compris</button></div>
+  </div>
+</div>
+
+<!-- Bypass discret -->
+<div id="lettre" class="noprint">
+  <button class="ghost" id="btn-lettre" style="font-size:.8rem;padding:6px 12px">Lettre du Père Noël</button>
+  <form id="form-lettre" class="hidden">
+    <input id="code-lettre" autocomplete="off" placeholder="Code">
+  </form>
+  <div id="retour-lettre" class="erreur"></div>
+</div>
+
+</main>
+
+<script>
+/* ============ DONNÉES ============
+   Réponses stockées sous forme d'empreintes SHA-256 (réponse normalisée : minuscules,
+   sans accents, sans espaces ni ponctuation). */
+
+// Image du taquin, intégrée au code pour fonctionner sans fichier séparé
+const NOEL_TAQUIN = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500"><defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14233a"/><stop offset="1" stop-color="#2d4a70"/></linearGradient></defs><rect width="500" height="500" fill="url(#ciel)"/><g fill="#f4e7b5"><circle cx="40" cy="40" r="2.5"/><circle cx="120" cy="70" r="2"/><circle cx="60" cy="150" r="2.5"/><circle cx="180" cy="30" r="2"/><circle cx="300" cy="50" r="2.5"/><circle cx="460" cy="40" r="2"/><circle cx="470" cy="180" r="2.5"/><circle cx="30" cy="260" r="2"/><circle cx="420" cy="260" r="2.5"/><circle cx="90" cy="300" r="2"/><circle cx="460" cy="330" r="2"/></g><circle cx="410" cy="90" r="36" fill="#f4e7b5"/><circle cx="422" cy="80" r="32" fill="#2d4a70" opacity="0.35"/><polygon points="250,95 320,205 180,205" fill="#2f6b4f"/><polygon points="250,150 345,290 155,290" fill="#2f6b4f"/><polygon points="250,215 370,370 130,370" fill="#24583f"/><rect x="230" y="370" width="40" height="40" fill="#6b4a2b"/><polygon points="250,50 258,72 281,72 262,86 269,108 250,95 231,108 238,86 219,72 242,72" fill="#d8b36a"/><g><circle cx="225" cy="180" r="8" fill="#e0574f"/><circle cx="282" cy="180" r="8" fill="#4a7bd0"/><circle cx="205" cy="250" r="9" fill="#d8b36a"/><circle cx="260" cy="240" r="9" fill="#e0574f"/><circle cx="305" cy="265" r="9" fill="#b45fc9"/><circle cx="180" cy="320" r="9" fill="#4a7bd0"/><circle cx="240" cy="320" r="9" fill="#d8b36a"/><circle cx="300" cy="330" r="9" fill="#e0574f"/><circle cx="340" cy="340" r="9" fill="#d8b36a"/></g><path d="M0 410 Q125 380 250 405 T500 400 V500 H0Z" fill="#f7f9fc"/><rect x="80" y="420" width="70" height="55" fill="#e0574f"/><rect x="107" y="420" width="16" height="55" fill="#d8b36a"/><rect x="340" y="430" width="85" height="45" fill="#2f6b4f"/><rect x="377" y="430" width="11" height="45" fill="#d8b36a"/><rect x="190" y="440" width="50" height="35" fill="#4a7bd0"/><rect x="211" y="440" width="8" height="35" fill="#f7f9fc"/><g fill="#ffffff" opacity="0.85"><circle cx="60" cy="350" r="3"/><circle cx="440" cy="300" r="3"/><circle cx="150" cy="230" r="2.5"/><circle cx="390" cy="200" r="2.5"/><circle cx="20" cy="470" r="2.5"/><circle cx="470" cy="470" r="3"/></g></svg>`);
+
+const MONDE = {
+  "nom": "L'atelier du Père Noël",
+  "cadeau": "ceinture en cuir",
+  "fin": "<div class=\"voucher\" style=\"text-align:center\"><div style=\"font-size:72px;line-height:1\">🎁</div><h2>Un cadeau t'attend</h2><div class=\"small\">Il est emballé. Va le chercher et ouvre-le.</div></div>",
+  "niveaux": [
+    {
+      "type": "enigme",
+      "titre": "Le mot de l'atelier",
+      "q": "Chaque lettre de ce mot a été décalée de trois rangs vers l'avant : D, W, H, O, L, H, U. Quel est le mot d'origine ?",
+      "rep": [
+        "f4d65b2483b34a8d50bcf2c9e053077c4dc7c00b65008ce1988ce4eca45741c8"
+      ],
+      "indices": [
+        "Il faut reculer chaque lettre de trois rangs.",
+        "D devient A, et W devient T.",
+        "C'est là que les jouets sont fabriqués."
+      ]
+    },
+    {
+      "type": "simon",
+      "titre": "Les lumières de l'atelier",
+      "tours": 10,
+      "indices": [
+        "Les couleurs se répètent : retiens l'ordre.",
+        "Chaque tour ajoute une couleur à la fin de la séquence.",
+        "Les deux dernières couleurs sont celles que tu oublies le plus."
+      ]
+    },
+    {
+      "type": "taquin",
+      "titre": "Les tuiles des lutins",
+      "taille": 5,
+      "indices": [
+        "Commence par remettre la première ligne en place.",
+        "Déplace une tuile à la fois, vers la case vide.",
+        "La case vide doit finir en bas à droite."
+      ]
+    },
+    {
+      "type": "enigme",
+      "titre": "Les petits aides",
+      "q": "Dans l'atelier du Père Noël, de petits personnages fabriquent les jouets. Comment s'appellent-ils ?",
+      "rep": [
+        "aff2ada91381407847012e3a3d43866416db6a26c7214744600d7262f5035d47",
+        "d2ee3b5b16b70feb1f719f64cb5df66808e1de6d990feefa5a0efbb16451e094"
+      ],
+      "indices": [
+        "Ils sont petits, et on les retrouve souvent dans les contes de Noël.",
+        "Le mot commence par un L.",
+        "Le mot se termine par un N."
+      ]
+    },
+    {
+      "type": "match3",
+      "titre": "Les bonbons de l'atelier",
+      "cible": 380,
+      "coups": 12,
+      "indices": [
+        "Repère les zones où les couleurs se regroupent.",
+        "Une cascade peut rapporter beaucoup de points d'un coup.",
+        "Un alignement de quatre vaut plus qu'un alignement de trois."
+      ]
+    },
+    {
+      "type": "quiz",
+      "titre": "Le quiz du monde",
+      "qs": [
+        {
+          "q": "Quelle est la capitale de l'Australie ?",
+          "rep": [
+            "d0bc5835c717795e3711d3503dc47a13c9d1bbbd2f7874674379d2692231dbaa"
+          ]
+        },
+        {
+          "q": "Quel fleuve traverse Paris ?",
+          "rep": [
+            "8905c34886fee014628cab03ff514afed3cfcba23d4dfcbd44b2ec36372abf00"
+          ]
+        },
+        {
+          "q": "Qui a peint La Nuit étoilée ?",
+          "rep": [
+            "63358acc3fd27e08be0376717ccb6d72aeebcb85def1f776c8450fa1400ff77b",
+            "f8663e2bf877d8d4c80c2428af736077e79fefb9e245479ffe9c21c2c914179b"
+          ]
+        },
+        {
+          "q": "Quel est le plus long fleuve d'Afrique ?",
+          "rep": [
+            "5da3a4c7f117944275b4c8629c4916403625d5a4a6573a01ecb03f0e9d2edbe6"
+          ]
+        },
+        {
+          "q": "Combien de pattes possède une araignée ?",
+          "rep": [
+            "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",
+            "42761d9a2ec4d85c38aef15699bc18679216a48548d5c854ca300ec0892821dc"
+          ]
+        }
+      ],
+      "indices": [
+        "Pense à la capitale de l'Australie, pas à Sydney.",
+        "Le fleuve traverse la capitale française.",
+        "Le peintre est néerlandais."
+      ]
+    },
+    {
+      "type": "memory",
+      "titre": "La mémoire de l'atelier",
+      "paires": [
+        "🎄",
+        "🎁",
+        "⛄",
+        "🦌",
+        "🔔",
+        "🧦",
+        "🍪",
+        "🕯️",
+        "🎶",
+        "🪅",
+        "🧁",
+        "🍬",
+        "⭐",
+        "🎅",
+        "🛷",
+        "❄️",
+        "🍫",
+        "🌲"
+      ],
+      "indices": [
+        "Vingt-quatre cartes, douze paires.",
+        "Repère les formes avant les couleurs.",
+        "Chaque carte a exactement une jumelle."
+      ]
+    },
+    {
+      "type": "enigme",
+      "titre": "Le coin chaud",
+      "q": "Au lycée, quand elle venait me voir à Lons-le-Saunier, on se retrouvait toujours au même endroit pour manger. Quel était le nom de ce lieu ?",
+      "rep": [
+        "6c28b90b94fe26b1ebe28fee7e869d4ebefdfa58c8e4ff7f194b515b092e968d",
+        "e1ebd770479987b8fe5043a2d0b77bbba55d40cd5c268a008b4b85c18bbf13c3"
+      ],
+      "indices": [
+        "Ça se passe au lycée, à Lons-le-Saunier.",
+        "Ce n'est pas un endroit de la ville, mais un endroit où l'on mangeait ensemble.",
+        "Ça commence par un C et contient le mot « chaud »."
+      ]
+    },
+    {
+      "type": "simon",
+      "titre": "La veillée de l'atelier",
+      "tours": 12,
+      "indices": [
+        "Les derniers tours sont les plus longs.",
+        "Mémorise par petits groupes de deux ou trois couleurs.",
+        "Regarde les lumières, pas tes doigts."
+      ]
+    },
+    {
+      "type": "enigme",
+      "titre": "La traversée",
+      "q": "Pendant la traversée en ferry vers la Corse, j'ai dormi à même le sol. Qu'est-ce qui me servait d'oreiller ?",
+      "rep": [
+        "da7f4d4a24117ddee0696e87b7633c26225ac5261ca45d3291dba99b5b1a90c6",
+        "afd52ef087a7e19a89e18743df657afc75195b351fee30b34659e55324b6aabe",
+        "7e7ec7fcb523cdea889e4e640da876ae0cb8207c02249ce0f9eb7659088fb238"
+      ],
+      "indices": [
+        "On était en vacances en Corse, et on a pris le bateau pour y aller.",
+        "C'est un vêtement qu'on porte sur le dos.",
+        "Ça commence par un V et ça finit par un N, c'est en tissu épais."
+      ]
+    },
+    {
+      "type": "grille",
+      "titre": "Le secret de l'atelier",
+      "image": "images/grille-atelier.jpg",
+      "cases": 30,
+      "questions": [
+        {
+          "q": "Quel explorateur portugais a rejoint l'Inde par la mer en 1498 ?",
+          "rep": [
+            "47648db6f959fdac82f9504598fc5b43f369ca4bf6778c1b1d31adb9365c95e3",
+            "72adc7dc3a6270e140a18a3447af85a11d09fa92e5c19d1c534124191244940f"
+          ]
+        },
+        {
+          "q": "Quel est le plus petit os du corps humain ?",
+          "rep": [
+            "0d503a34fda07113ae321fe5ca9425c459f9615507a4ded98182dbe0fa323ab8",
+            "0d503a34fda07113ae321fe5ca9425c459f9615507a4ded98182dbe0fa323ab8"
+          ]
+        },
+        {
+          "q": "Quel est le nom de la plus grande lune de Saturne ?",
+          "rep": [
+            "40a7e9acb06295d6ccc4de8b5790aa4cea3456f9bb1dd3e91f192ba5ca98bf97"
+          ]
+        },
+        {
+          "q": "Combien de cases compte un échiquier ?",
+          "rep": [
+            "a68b412c4282555f15546cf6e1fc42893b7e07f271557ceb021821098dd66c1b",
+            "240f412598cfdf6064d9dd7beef0da0e205d6096800daf7263ab384353b0e214"
+          ]
+        },
+        {
+          "q": "Dans quelle ville se trouve la Sagrada Família ?",
+          "rep": [
+            "719873493803ed70738567871cb9ed6b7db0dc2186ef706948389655b82ac85f",
+            "e647708a52060743eb1dc963732cfedc1ea1db3a1785da3fb9c50dd3954fd708"
+          ]
+        },
+        {
+          "q": "Quel est le symbole chimique du potassium ?",
+          "choix": [
+            "Po",
+            "P",
+            "Pt",
+            "K"
+          ],
+          "rep": [
+            "8254c329a92850f6d539dd376f4816ee2764517da5e0235514af433164480d7a"
+          ]
+        },
+        {
+          "q": "Quel poète a écrit « Le Bateau ivre » ?",
+          "rep": [
+            "c147166ca6d63348cf8e808b7d013710b81be514bec90ab97a1d33a5ec0cc574",
+            "54217e8d081c3214776a7c2d4557133fa8f49ede1b5ed1a2bdd730945f9b4877"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Tanzanie ?",
+          "rep": [
+            "d3b0e13c394f9794f6f19d893383036bb873538931437be94b87a4a09fe9b5d2"
+          ]
+        },
+        {
+          "q": "Combien de cordes possède un violoncelle ?",
+          "rep": [
+            "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+            "a8dbf0437f641177de58fe8c05cb5e4c70a3eecdb018df2993e9424ec2092bee"
+          ]
+        },
+        {
+          "q": "Quel pays a remporté la Coupe du monde de football en 2010 ?",
+          "rep": [
+            "a22f47f641f5d7e851289a19410887cbffbcb1d532bde924c07a97d7cec98c24"
+          ]
+        },
+        {
+          "q": "En quelle année la Sorbonne a-t-elle été fondée ?",
+          "choix": [
+            "1098",
+            "1257",
+            "1348",
+            "1500"
+          ],
+          "rep": [
+            "92abb80a9a9b828aeeef27efa528a247f91824f8d65773c1ac28781f931a6f40"
+          ]
+        },
+        {
+          "q": "Quelle est la plus grande île du monde ?",
+          "rep": [
+            "99260643ba919846fca79567648f1fcefc1aa561895c23cabcc3f9be5779c43b",
+            "f71ef5459640bf06d3b60eaa6e671d6bc868a56d72fc1ff205862995044ff28a"
+          ]
+        },
+        {
+          "q": "Quel est le plus grand organe du corps humain ?",
+          "rep": [
+            "ef4b67afc1fb7a275c88c8245d2ca757b2db60d03802f6b56c6f00b2987d1173"
+          ]
+        },
+        {
+          "q": "Quel métal est liquide à température ambiante ?",
+          "rep": [
+            "581c4bb163d300a0fefbb4fd3f0f8bec5ab631f2d0bd141d14d167e2f0fac87a"
+          ]
+        },
+        {
+          "q": "Qui a peint « Guernica » ?",
+          "rep": [
+            "88669879cd6ae5e264a9fc42557664248ab45f267dc9906240e6f732ce7366fe",
+            "4d477dd01df581860653bb266d9817ea957011992e2d4a1a8624ff83bfef68c2"
+          ]
+        },
+        {
+          "q": "Combien de fois Paris a-t-elle accueilli les Jeux olympiques d'été ?",
+          "rep": [
+            "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+            "a69cf3d89f86a8337ed4549d5f5726a7a88faff53fbd1e7fb323cf4b6c8bd865"
+          ]
+        },
+        {
+          "q": "Quelle est la langue officielle du Brésil ?",
+          "rep": [
+            "69184462fb2f028d7d6fa3e983f87791605b20971b27bed8b2694ab846bc256f"
+          ]
+        },
+        {
+          "q": "Quel est le plus grand animal terrestre ?",
+          "rep": [
+            "cd08c4c4316df20d9c30450fe776dcde4810029e641cde526c5bbffec1f770a3",
+            "cd08c4c4316df20d9c30450fe776dcde4810029e641cde526c5bbffec1f770a3",
+            "947793023158bed2751f2134a0b8c3bde2b0ed7b7ed3557f18cb5deadd2bebcb",
+            "947793023158bed2751f2134a0b8c3bde2b0ed7b7ed3557f18cb5deadd2bebcb"
+          ]
+        },
+        {
+          "q": "Quel est le nom de la monnaie de la Suisse ?",
+          "choix": [
+            "Euro",
+            "Franc suisse",
+            "Couronne",
+            "Rouble"
+          ],
+          "rep": [
+            "47c1a4714c708ef5adc7a3cde086be4287e71d78425fe0e2961e476ab92319da"
+          ]
+        },
+        {
+          "q": "Combien de minutes dure une mi-temps de football ?",
+          "rep": [
+            "811786ad1ae74adfdd20dd0372abaaebc6246e343aebd01da0bfc4c02bf0106c",
+            "6cbab46e062504e3637cd25201e57792055ca2680d5f31bb415444548d211c1d"
+          ]
+        },
+        {
+          "q": "Qui a sculpté « Le Penseur » ?",
+          "rep": [
+            "4430062df18b37a90a0e49f702c03880af8dbaf24dca0c3c9f7506cba7933e0e",
+            "bcad11106cf35f18454e4bda3d25f3f7bab15ba9c0c23c07a52ded7acb52118b"
+          ]
+        },
+        {
+          "q": "Le lac Titicaca est partagé entre le Pérou et quel autre pays ?",
+          "rep": [
+            "48d2a8035e8d58fdcbbfa0e234e27d52b1b69fb8e70d3776f202c06feeae84e8"
+          ]
+        },
+        {
+          "q": "Quel est le premier élément du tableau périodique ?",
+          "rep": [
+            "6c4d12dd6e8b649654de9e03f10dd386d3d12c4b89093763c9c59431f97cdd68",
+            "6c4d12dd6e8b649654de9e03f10dd386d3d12c4b89093763c9c59431f97cdd68"
+          ]
+        },
+        {
+          "q": "Quel est le prénom de l'auteur de « Germinal » ?",
+          "rep": [
+            "fe70503616b8cb1ea7ca2b33015d3e27b00f97287ba4397ecd888b4a9aa1ef52",
+            "fe70503616b8cb1ea7ca2b33015d3e27b00f97287ba4397ecd888b4a9aa1ef52",
+            "a57bfd0e5ae7136312eb360684a2ca9e9d77331238362b8499086f9f95a6a57d",
+            "a57bfd0e5ae7136312eb360684a2ca9e9d77331238362b8499086f9f95a6a57d"
+          ]
+        },
+        {
+          "q": "Quel peintre néerlandais s'est coupé une partie de l'oreille ?",
+          "rep": [
+            "63358acc3fd27e08be0376717ccb6d72aeebcb85def1f776c8450fa1400ff77b",
+            "f8663e2bf877d8d4c80c2428af736077e79fefb9e245479ffe9c21c2c914179b"
+          ]
+        },
+        {
+          "q": "En quelle année Christophe Colomb a-t-il atteint les Amériques ?",
+          "choix": [
+            "1392",
+            "1492",
+            "1592",
+            "1692"
+          ],
+          "rep": [
+            "679b3fe58ea4b7378c418d79dbe3e89efb352ae7ea58f293a356e6c38e20f1f1"
+          ]
+        },
+        {
+          "q": "Quel est le métal le plus léger ?",
+          "rep": [
+            "14b5cc1f2283528355fa32474ebec6a024d6c46c0e9992ae35643d2e025855c8"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de l'Ouzbékistan ?",
+          "rep": [
+            "85f4700b8b841523c32b312bb243d0478b847de27fedbadf426d52ca0351b77b",
+            "dc616aa8806e08c0f7273ddde6d6beaf95fcd0243992e407564923cda933acd5"
+          ]
+        },
+        {
+          "q": "Combien de faces possède un icosaèdre ?",
+          "rep": [
+            "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
+            "d98bf86d96758db37a7ae450041b875b4ac7d0c64c4128ce03cd130bf7185ec9"
+          ]
+        },
+        {
+          "q": "Qui a mis au point la lampe à incandescence commercialisée en 1879 ?",
+          "rep": [
+            "0f1324de378fb2e399bc66843abb736ca47eb638b6a05bacb23a82efb5ffd62b",
+            "1c90422ac4d89081e5a87b2cbbf2f442cc5e629a45b42be0dc8ac4040048cccb"
+          ]
+        },
+        {
+          "q": "Quel est le plus grand mammifère marin ?",
+          "rep": [
+            "68d6e961eb2ae065e17a3cb09d38567d76a6e7fdc0a92cbd71c99467db418b6b",
+            "264f995be38922cd199a2bc45aa55fc3429c8c0314a8b658718f0527c15b139f"
+          ]
+        },
+        {
+          "q": "Quel fleuve traverse la ville de Budapest ?",
+          "rep": [
+            "ebf340b317c044d970fcd0ca018d8903726fa70c8d8854752cd65e29d443686c"
+          ]
+        },
+        {
+          "q": "Quelle est la plus grande ville de Bolivie ?",
+          "choix": [
+            "La Paz",
+            "Santa Cruz",
+            "Cochabamba",
+            "Potosí"
+          ],
+          "rep": [
+            "1d61c4a4d5aa2d1791f5a76d7ff6bae510f4313402455902af0eb6661bdc2d20"
+          ]
+        },
+        {
+          "q": "Quel écrivain a créé le capitaine Nemo ?",
+          "rep": [
+            "ed58a04a5f290f2f62711edfbaa4d41523452f54cfd9137d691387412c0e3bfc",
+            "1cd7c745864c1dbdcfb5e4472b0e2f43c8f15a40474bcaa915f5fa2ea5a3314a"
+          ]
+        },
+        {
+          "q": "Quelle est la plus petite planète du système solaire ?",
+          "rep": [
+            "581c4bb163d300a0fefbb4fd3f0f8bec5ab631f2d0bd141d14d167e2f0fac87a"
+          ]
+        },
+        {
+          "q": "Combien de cases compte le plateau d'un Monopoly ?",
+          "rep": [
+            "d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103",
+            "a5990e1e0920ca0d7a991fb993bb6adadc46401c497f8e44c29165bef54814a0"
+          ]
+        },
+        {
+          "q": "Dans quel bâtiment siège le Parlement britannique ?",
+          "rep": [
+            "69f9f4205eb5d0553f4e131d60da06ea761599c5875f48d5936a7f4bd710eb1f",
+            "2702e4c4a3deefe7b1aaa444c20c7d3f9ef1d2aecebbc6d480528d9e098f7722"
+          ]
+        },
+        {
+          "q": "Quel est le matériau naturel le plus dur ?",
+          "rep": [
+            "8548e7d19852495e5a4397ae15fc133e14e4be084f0eecb4eb17388aa09e7d78"
+          ]
+        },
+        {
+          "q": "Qui a découvert la pénicilline en 1928 ?",
+          "rep": [
+            "17eebc0598244f4c0acc8fe96757a85eeabab8d50abfb4ca2c634f8ee3ea4d99",
+            "9b2fc0ed5aae242098c55cfb4aa3c53b405eff8c1b802cebd70433c56f979311"
+          ]
+        },
+        {
+          "q": "Combien de cordes possède une harpe de concert ?",
+          "choix": [
+            "37",
+            "47",
+            "57",
+            "27"
+          ],
+          "rep": [
+            "31489056e0916d59fe3add79e63f095af3ffb81604691f21cad442a85c7be617"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Nouvelle-Zélande ?",
+          "choix": [
+            "Auckland",
+            "Wellington",
+            "Christchurch",
+            "Dunedin"
+          ],
+          "rep": [
+            "7f5741fbd93481f422aa5d0373c8b1c0bce7d4b9fa900bc40ac8fc624011e98d"
+          ]
+        },
+        {
+          "q": "Dans le poème « Visite de Saint Nicolas », combien de rennes tirent le traîneau ?",
+          "choix": [
+            "6",
+            "8",
+            "9",
+            "12"
+          ],
+          "rep": [
+            "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3"
+          ]
+        },
+        {
+          "q": "Dans quel pays se trouve le mont Kilimandjaro ?",
+          "choix": [
+            "Kenya",
+            "Tanzanie",
+            "Ouganda",
+            "Éthiopie"
+          ],
+          "rep": [
+            "b550c75f81877acd1c980b98745b1f54500a233b1887e40ae7d3106c5f2f0818"
+          ]
+        },
+        {
+          "q": "Quel est le plus long nerf du corps humain ?",
+          "rep": [
+            "c06289e9e5b1384bc1984f68c690ce79ed8af64089ca481837bde6c7c290a70a",
+            "89e23a19f06805d90ffd36f393f1d8a94bc8ef460b8e1afb26dabf94b6efd632"
+          ]
+        },
+        {
+          "q": "Quel compositeur a écrit « L'Oiseau de feu » ?",
+          "rep": [
+            "913e2d9c795165ccad1299083cfb6a6cb8d3b48f267277405d16dccf21b52152",
+            "82e513f17e3c97ba3944362742e57fef763223ddaff8e1de9e665f82fc9aad76"
+          ]
+        },
+        {
+          "q": "Quel est le symbole chimique de l'étain ?",
+          "choix": [
+            "Sn",
+            "Ti",
+            "Sb",
+            "Sr"
+          ],
+          "rep": [
+            "8320afe4786b1bdfe350c64a36bde810a887e47e975d1b886e929f9316cacf32"
+          ]
+        },
+        {
+          "q": "Dans quelle ville se trouve le siège européen de l'ONU ?",
+          "choix": [
+            "Genève",
+            "Bruxelles",
+            "Strasbourg",
+            "Vienne"
+          ],
+          "rep": [
+            "e7681bd48eaf6ff72559ab6eb0d18c0ba53c1d663a3e5ee0349f6c2515a9fdc5"
+          ]
+        },
+        {
+          "q": "Quel est le plus grand pays d'Amérique du Sud ?",
+          "rep": [
+            "702193c21d081698e15666c474646768f652b928b857874d474c021876b37955",
+            "702193c21d081698e15666c474646768f652b928b857874d474c021876b37955"
+          ]
+        },
+        {
+          "q": "Quel est le nom de la monnaie de l'Inde ?",
+          "rep": [
+            "1d6ace376fe63a2b6e77679e948392b5cf1fba825d38ced0a259ddbfe857daeb",
+            "6102a1884b7fc6df42e4bd251e16073e9e9bc7ff69592afcd20f036ddb624a43",
+            "5e5b2bc339b5363406193a6607e65dc32e1bcbad2d0f0d9129219ca1c4cf1c45"
+          ]
+        },
+        {
+          "q": "Si Rémi perd ses clés, quelle est sa première pensée ?",
+          "choix": [
+            "Il les a mal rangées",
+            "Ptin je les avaient laissées là, MAEVA tu les à mises ou mes clefs ?",
+            "Elles ont disparu mystérieusement",
+            "Il faut équiper toute la maison de traceurs GPS"
+          ],
+          "rep": [
+            "9e1e4bbf3b6c88fd0b0dfbea89b4f3b68a47430b5bb59e1f2c09092331a54f59"
+          ]
+        },
+        {
+          "q": "Quel bruit pourrait faire sortir Rémi du lit instantanément ?",
+          "choix": [
+            "Son réveil",
+            "Le chat qui miaule",
+            "La machine à café",
+            "Une notification « Félicitations, vous avez gagné »"
+          ],
+          "rep": [
+            "2fee42b22312a93421b76fdb45fd55d7fb67d4670ff9976837de3ca813bfa6e0"
+          ]
+        },
+        {
+          "q": "Quel serait l'animal totem de Rémi ?",
+          "choix": [
+            "Un lion pour sa détermination",
+            "Un hamster pour ses kilomètres parcourus",
+            "Un écureuil pour son épargne",
+            "Un panda pour son appétit",
+            "Un mélange de tous"
+          ],
+          "rep": [
+            "a5d5611453e0efa691c0836831d97ad79d1c16c838a26a8b15734c846ca3e08b"
+          ]
+        },
+        {
+          "q": "Si Rémi gagne 1 000 € demain, qu'est-ce qu'il fait en premier ?",
+          "choix": [
+            "Il réserve des vacances",
+            "Il investit une partie",
+            "Il achète un matelas Emma",
+            "Il achète 1 000 € de chocolat"
+          ],
+          "rep": [
+            "9ec5d98128fab9b48710b612ec2d01f29b165985778c2b0a0bc0d34b6829d997"
+          ]
+        },
+        {
+          "q": "Quel est le nom de ton animal de compagnie préféré ?",
+          "rep": [
+            "0f20a0190d87a4c4659060f79fec24fb0bef76808950c6b8fd4b52daf7fc23d5"
+          ]
+        },
+        {
+          "q": "Quel département apparaît dans ta story « Hérault » ?",
+          "rep": [
+            "e98b45d60b06d4d303915b24e483ed28d62473fc19a71f45336c4334a0d50666",
+            "e98b45d60b06d4d303915b24e483ed28d62473fc19a71f45336c4334a0d50666"
+          ]
+        },
+        {
+          "q": "Dans quel zoo as-tu pris la plupart de tes photos d'animaux ?",
+          "rep": [
+            "17a8cc6ad8467d62f783651b17af8cd94215e7598056269ded65efcafd2e42bf",
+            "6d956512a83e9ba6201bd2a6a7e0dec8a918f7a3e8774d0aaac4a31f34835ce0"
+          ]
+        },
+        {
+          "q": "Quel animal sauvage apparaît en gros plan dans une de tes photos au zoo ?",
+          "rep": [
+            "4e629e9dbcc153d73fcbb2befc93d5a50182d6d956be8d9ae579fe5df39c5f14"
+          ]
+        },
+        {
+          "q": "Quelle est ta saison préférée ?",
+          "rep": [
+            "750c7173092cf91577c52905dcf70d51116b6aad578aed9988650e4fbcf51a8b",
+            "11793e3cfecb109a40313e0f2f7279cb9861b07aae7fa529428ad63dbfd76ffe"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Slovaquie ?",
+          "rep": [
+            "97bc0db333ef831437bc6fe042623db0a611c0eabf48c4b94fae82ced04a07b0"
+          ]
+        },
+        {
+          "q": "Quel est le plus grand océan de la planète ?",
+          "rep": [
+            "62131848425a911ca7ff0ac7b6a1de51553a1dfcb48be75dc36af1d8a08d652f"
+          ]
+        },
+        {
+          "q": "Quel est le symbole chimique du fer ?",
+          "rep": [
+            "2c9dcded5b6e7e0ee0e0dc6555b45b9ac044efd2b6daa1a1982c3887ddc6d6d4"
+          ]
+        },
+        {
+          "q": "Quel peintre a réalisé « La Joconde » ?",
+          "rep": [
+            "55fd35efb6e86f3bee89752c48850c0f183a51f3263f2751cd709b9f1c476e1f",
+            "55fd35efb6e86f3bee89752c48850c0f183a51f3263f2751cd709b9f1c476e1f",
+            "5a36b0948fb336a71b15b545c6d868426ab0807d03deddc432d34dd55aa45ec4"
+          ]
+        },
+        {
+          "q": "Dans quelle ville se trouve la tour Pise ?",
+          "rep": [
+            "f3f0d05e4be8bfb1cdefcd35465fcbf76ac7bc3c11c091f08eaf1c502cdd2aa2"
+          ]
+        },
+        {
+          "q": "Combien de côtés possède un hexagone ?",
+          "rep": [
+            "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
+            "44778d82365e4af681c40d5f0eef5cf6f5899d3f0ac335050a7ed6779cf3f674"
+          ]
+        },
+        {
+          "q": "Quel est le plus haut sommet d'Afrique ?",
+          "rep": [
+            "c84a49e472c8aa55a16d9879589de117a90487071d983197a392953c4710dca2",
+            "6d0281faf0b473fc91514eaa7198d40bf627f58d0cba8baa2fa57687e57f9b60"
+          ]
+        },
+        {
+          "q": "Quelle est la monnaie du Japon ?",
+          "rep": [
+            "e0ca449589b67a58abdd776d51724cef08509d69121fdb137f1d785c91bf04c3",
+            "f0593e0b60abe53fd2561c39dc685492d95b0f93fdcc2d0beb5e2b25c25bff7a"
+          ]
+        },
+        {
+          "q": "Quel est le plus grand désert chaud du monde ?",
+          "rep": [
+            "3b96c2072e1d9bc4819b34fe96a64166c24ee1999465abaeaa05c3e8d5a516ad"
+          ]
+        },
+        {
+          "q": "Quel pays a inventé le papier ?",
+          "rep": [
+            "1aff284123666cf9938a9df6ae806f352c0f38f2b9c24de42eda6e1c595af4b4"
+          ]
+        },
+        {
+          "q": "Quel gaz les plantes absorbent-elles pour la photosynthèse ?",
+          "rep": [
+            "b5a2e0a1acebf9a68cde6623b0597ed68d2a30452959b978801a5e4b6f640ad2",
+            "b6483f69d2e826174411d8b021baa7e9f1c3fa95a16f49f1ecc0ac2c4f602c2f",
+            "840cb4a8f7ff6fbb73c0249f53bacd5adb2dfc9c19ebe50ad1285f302fcc7c85"
+          ]
+        },
+        {
+          "q": "Quel est le nom de la plus grande cathédrale gothique de France, à Amiens ?",
+          "rep": [
+            "a58af8a0606cb1c8475b49c5ba46c3d9612ddf357c04f8b9bdb5d7cb7d689dd7",
+            "aed7ef9c935e7d72b6475ebb956a3a1f2fec80cce1848a66a5fe8f21a4e8ed97"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale du Canada ?",
+          "rep": [
+            "33c594e4e36529842cb1344043ec59e9f4d026466fd7ba0112a635fbe30baf3e"
+          ]
+        },
+        {
+          "q": "Combien de touches compte un piano standard ?",
+          "rep": [
+            "8b940be7fb78aaa6b6567dd7a3987996947460df1c668e698eb92ca77e425349",
+            "005f62b8ec25e461a1bd8ba40d6c541a4d6ab0dbce60c273a791d33a0079c0f4"
+          ]
+        },
+        {
+          "q": "Qui a écrit « Les Misérables » ?",
+          "rep": [
+            "3406a6418bcaa19f776d8c05f9c8d2be2ad2485edeff536d9692d28d50aa3ebf",
+            "0478721f1106c2a631a90181bac7efc77767a3903eb9220687bff8a14e940fa7"
+          ]
+        },
+        {
+          "q": "Quel est le plus grand pays du monde par superficie ?",
+          "rep": [
+            "43957bd286a5d435c496c5f9323dacdb34dc0f9b7fe50b582bf972f87b764227"
+          ]
+        },
+        {
+          "q": "Combien d'années Rémi a-t-il passées à la fac ?",
+          "rep": [
+            "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7",
+            "a0ad1f02374f9314a7bee2f6e82e44a2e414e0a635f5966f623f737b368f6814"
+          ]
+        },
+        {
+          "q": "En quelle année Rémi a-t-il le plus redoublé ?",
+          "rep": [
+            "31cddd1a1465a19a73cfaaeeac4aa53edd9f2ba76b89509244f6cbc60124d40c",
+            "8a1cee436cbac1489a1883c9d886fcfc46f302c55ed4106ae31729e4f4eb9041"
+          ]
+        },
+        {
+          "q": "Quel était le nom du chat de Rémi quand il était petit ?",
+          "rep": [
+            "04509dc2cb9a2c6ce4cd4b2073fe9f8f54e3e1b43ef8ead9c938a26b4870080b"
+          ]
+        },
+        {
+          "q": "Dans quel quartier vivions-nous quand on s'est inscrits à la salle pour la première fois ?",
+          "rep": [
+            "e469654d244edfee4bebdcd33cb2a4e404b629aa8b10254091120ccc01aba003"
+          ]
+        },
+        {
+          "q": "Quel était le caractère de Ringo ?",
+          "choix": [
+            "Adorable",
+            "Vilaine",
+            "Adorablement vilaine"
+          ],
+          "rep": [
+            "044a724a2ed33f9bcab3247fde10befe1c8423311c4b09afc53726bbe8bb4275"
+          ]
+        },
+        {
+          "q": "Quand cette photo a-t-elle été prise ?",
+          "image": "images/cascade-janvier-2020.jpg",
+          "choix": [
+            "Il y a 3 jours",
+            "2020",
+            "2019"
+          ],
+          "rep": [
+            "73a2af8864fc500fa49048bf3003776c19938f360e56bd03663866fb3087884a"
+          ]
+        }
+      ],
+      "devine": [
+        "27dd572680b2f10f386cb768f43085ffe87ca787c1997f0507a7d0334b40192d",
+        "6a72e7aaed2e278a454f90e59900bc1e869ba64a394381d664303712959d291a",
+        "3f0e15f2f19054bafc24251a9fa51c64c662df036d40cb89993e738ecb6c7599",
+        "4a036662b325e2d0e7bfba8cb6073e97d9ffaa5e3bcd28c7977e074a4c02f985",
+        "678596e4c577acffad65ea7ce19719ce2b0bddd57e88a9f6b693595c1b212fa5"
+      ],
+      "indices": [
+        "Chaque bonne réponse dévoile une case de l'image.",
+        "Il faut 22 bonnes réponses sur 30, ou deviner le cadeau à partir de l'image.",
+        "Une seule tentative par question : une erreur passe à la suivante."
+      ]
+    }
+  ]
+};
+
+
+
+
+
+
+
+const BYPASS = "90fa6e5c64784551be2adcecfcc9ca659e7659360d75d54d33027bb0b6cd1fde";
+
+/* ============ OUTILS ============ */
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const MIN = 60000;
+const heure = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
+// Coût en étoiles de chaque indice, dans l'ordre
+const COUTS_INDICES = [1, 2, 4];
+// Un niveau peut être passé en payant ce nombre d'étoiles
+const COUT_PASSAGE = 10;
+// Passer le temps d'attente entre deux niveaux
+const COUT_ATTENTE = 15;
+const aleat = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+/* SHA-256 écrit en JavaScript : marche partout, y compris depuis un fichier ouvert en local */
+const SHA_K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256Hex(texte) {
+  const octets = new TextEncoder().encode(texte);
+  const l = octets.length;
+  const taille = ((l + 9 + 63) >> 6) << 6;
+  const m = new Uint8Array(taille);
+  m.set(octets);
+  m[l] = 0x80;
+  const dv = new DataView(m.buffer);
+  const bits = l * 8;
+  dv.setUint32(taille - 4, bits >>> 0);
+  dv.setUint32(taille - 8, Math.floor(bits / 4294967296));
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const W = new Uint32Array(64);
+  for (let off = 0; off < taille; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i-15], 7) ^ rotr(W[i-15], 18) ^ (W[i-15] >>> 3);
+      const s1 = rotr(W[i-2], 17) ^ rotr(W[i-2], 19) ^ (W[i-2] >>> 10);
+      W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA_K[i] + W[i]) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    const v = [a, b, c, d, e, f, g, h];
+    H = H.map((x, i) => (x + v[i]) >>> 0);
+  }
+  return H.map(x => x.toString(16).padStart(8, '0')).join('');
+}
+function estBonne(saisie, liste) { return liste.includes(sha256Hex(norm(saisie))); }
+
+/* ============ ÉTAT (sauvegardé sur le téléphone si possible) ============
+   done : nombre de niveaux terminés
+   dispoA : moment où le niveau suivant devient jouable (timestamp)
+   ouvert : index du niveau ouvert, ou null
+   debut : moment d'ouverture du niveau ouvert (pour les indices)
+   qi : question en cours dans un quiz
+*/
+const CLE = 'noel-monde-1';
+let etat = { done: 0, dispoA: 0, ouvert: null, debut: null, qi: 0, fini: false, etoiles: 0, heuresVues: 0, lance: null, achats: {} };
+try { Object.assign(etat, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch (e) {}
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
+
+const L = MONDE.niveaux;
+
+function montrer(id) {
+  // Ne remonter en haut que lorsqu'on change vraiment d'écran (la carte se redessine chaque seconde)
+  const dejaAffiche = !$(id).classList.contains('hidden');
+  ['ecran-carte', 'ecran-niveau', 'ecran-fin'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  if (!dejaAffiche) window.scrollTo(0, 0);
+}
+
+/* ============ CARTE ============ */
+function estDispo(i) { return !etat.fini && i === etat.done && Date.now() >= etat.dispoA; }
+
+function rendreCarte() {
+  crediterHeures();
+  if (etat.fini) return montrer('ecran-fin');
+  montrer('ecran-carte');
+  const now = Date.now();
+  let h = '';
+  L.forEach((n, i) => {
+    let classe, texte = '', etiquette = '';
+    if (i < etat.done) { classe = 'fait'; texte = '✓'; }
+    else if (estDispo(i)) { classe = 'dispo'; texte = i + 1; etiquette = 'À jouer'; }
+    else if (i === etat.done) { classe = 'attente'; texte = mmss(etat.dispoA - now); etiquette = 'Ouvre dans'; }
+    else { classe = 'verrou'; texte = '?'; }
+    h += `<div class="noeud-wrap">
+      <div class="noeud ${classe}" data-i="${i}">${texte}</div>
+      <div class="etiquette">${etiquette || (i < etat.done ? n.titre : '')}</div>
+      ${classe === 'attente' ? `<button type="button" class="ghost btn-attente">Passer l'attente (${COUT_ATTENTE} ★)</button>` : ''}
+    </div>`;
+    if (i < L.length - 1) h += '<div class="lien"></div>';
+  });
+  h += `<div class="lien"></div><div class="noeud chateau verrou">🏰</div>`;
+  $('carte').innerHTML = h;
+  $('resume-carte').textContent = `★ ${etat.etoiles} étoile(s) · ` + (etat.done === 0
+    ? 'Clique sur un niveau pour commencer. Le suivant s\'ouvre après un délai aléatoire de 0 à 10 minutes.'
+    : `${etat.done} niveau(x) sur ${L.length} terminé(s).`);
+}
+
+function passerAttente() {
+  if (Date.now() >= etat.dispoA) return;
+  if (etat.etoiles < COUT_ATTENTE) {
+    $('resume-carte').textContent = `Il te faut ${COUT_ATTENTE} étoiles pour passer l'attente.`;
+    return;
+  }
+  etat.etoiles -= COUT_ATTENTE;
+  etat.dispoA = Date.now();
+  sauver();
+  rendreCarte();
+}
+
+$('carte').addEventListener('click', ev => {
+  if (ev.target.closest('.btn-attente')) return passerAttente();
+  const noeud = ev.target.closest('.noeud');
+  if (!noeud || !noeud.dataset.i) return;
+  const i = parseInt(noeud.dataset.i, 10);
+  if (estDispo(i)) ouvrirNiveau(i);
+});
+
+// Met à jour le compte à rebours chaque seconde
+setInterval(() => { if (!$('ecran-carte').classList.contains('hidden')) rendreCarte(); }, 1000);
+
+/* ============ NIVEAU ============ */
+function ouvrirNiveau(i) {
+  etat.ouvert = i;
+  etat.debut = etat.debut || Date.now();
+  etat.qi = 0;
+  sauver();
+  afficherNiveau();
+  montrerRegles(L[i]);
+}
+
+function afficherNiveau() {
+  const i = etat.ouvert;
+  if (i === null) return rendreCarte();
+  const n = L[i];
+  montrer('ecran-niveau');
+  $('num-niveau').textContent = `Niveau ${i + 1} sur ${L.length}`;
+  $('titre-niveau').textContent = n.titre;
+  $('zone-niveau').innerHTML = '';
+  crediterHeures();
+  majIndices();
+  afficherIndicesAchetes();
+  if (n.type === 'enigme') ecranEnigme(n);
+  if (n.type === 'quiz') ecranQuiz(n);
+  if (n.type === 'memory') ecranMemory(n);
+  if (n.type === 'match3') ecranMatch3(n);
+  if (n.type === 'simon') ecranSimon(n);
+  if (n.type === 'taquin') ecranTaquin(n);
+  if (n.type === 'grille') ecranGrille(n);
+}
+
+$('btn-retour').addEventListener('click', () => { etat.ouvert = null; etat.debut = null; sauver(); rendreCarte(); });
+
+/* Indices payants : 1, 2 puis 4 étoiles, achetés une seule fois par niveau */
+function majIndices() {
+  const liste = (etat.achats || {})[etat.ouvert] || [];
+  ['btn-indice1', 'btn-indice2', 'btn-indice3'].forEach((id, k) => {
+    $(id).textContent = liste[k] ? `Indice ${k + 1} (acheté)` : `Indice ${k + 1} (${COUTS_INDICES[k]} ★)`;
+  });
+  $('btn-passer').textContent = `Passer le niveau (${COUT_PASSAGE} ★)`;
+}
+function afficherIndice(txt) {
+  const p = document.createElement('p');
+  p.textContent = txt;
+  $('indices').appendChild(p);
+}
+function afficherIndicesAchetes() {
+  $('indices').innerHTML = '';
+  const liste = (etat.achats || {})[etat.ouvert] || [];
+  L[etat.ouvert].indices.forEach((t, k) => { if (liste[k]) afficherIndice(t); });
+}
+function acheterIndice(k) {
+  const i = etat.ouvert;
+  etat.achats = etat.achats || {};
+  const liste = etat.achats[i] || [false, false, false];
+  if (liste[k]) { afficherIndicesAchetes(); return; }
+  if (etat.etoiles < COUTS_INDICES[k]) {
+    $('indices').innerHTML = `<p>Il te faut ${COUTS_INDICES[k]} étoile(s) pour cet indice. Tu en as ${etat.etoiles}.</p>`;
+    return;
+  }
+  etat.etoiles -= COUTS_INDICES[k];
+  liste[k] = true;
+  etat.achats[i] = liste;
+  sauver();
+  majIndices();
+  afficherIndicesAchetes();
+}
+function passerNiveau() {
+  if (etat.etoiles < COUT_PASSAGE) {
+    $('indices').innerHTML = `<p>Il te faut ${COUT_PASSAGE} étoiles pour passer ce niveau. Tu en as ${etat.etoiles}.</p>`;
+    return;
+  }
+  etat.etoiles -= COUT_PASSAGE;
+  niveauReussi(0);
+}
+$('btn-indice1').addEventListener('click', () => acheterIndice(0));
+$('btn-indice2').addEventListener('click', () => acheterIndice(1));
+$('btn-indice3').addEventListener('click', () => acheterIndice(2));
+$('btn-passer').addEventListener('click', passerNiveau);
+
+/* Étoiles : 1 par heure depuis le premier lancement, crédit sur les heures non encore comptées */
+function crediterHeures() {
+  if (!etat.lance) { etat.lance = Date.now(); sauver(); }
+  const h = Math.floor((Date.now() - etat.lance) / 3600000);
+  if (h > etat.heuresVues) {
+    etat.etoiles += h - etat.heuresVues;
+    etat.heuresVues = h;
+    sauver();
+  }
+}
+
+/* Pop-up « Comment jouer » */
+const REGLES = {
+  enigme: "Lis la question et tape ta réponse. Les majuscules, les accents et les espaces ne comptent pas.",
+  quiz: "Réponds aux questions une par une. Une mauvaise réponse fait reprendre le quiz au début.",
+  memory: "Retourne deux cartes. Si elles sont identiques, elles restent visibles. Sinon, elles se referment : retiens leur place.",
+  match3: "Clique une tuile, puis une tuile voisine pour les échanger. Trois tuiles identiques alignées disparaissent. Atteins le score avant la fin des coups.",
+  simon: "Regarde la séquence de couleurs qui s'allume, puis répète-la dans le même ordre en cliquant. Chaque tour ajoute une couleur.",
+  taquin: "Fais glisser une tuile voisine de la case vide dans la case vide. Le but est de reconstituer l'image complète.",
+  grille: "Une seule tentative par question. Chaque bonne réponse dévoile une case de l'image. Il faut 22 bonnes réponses, ou deviner le cadeau à partir de l'image, pour le débloquer.",
+};
+const RAPPEL_ETOILES = `Un indice donne une piste, pas la réponse. Il coûte 1, 2 ou 4 étoiles selon son rang. Tu gagnes 2 étoiles à chaque niveau réussi, et 1 étoile par heure de jeu. Tu peux aussi passer l'attente d'un niveau pour ${COUT_ATTENTE} étoiles, ou passer un niveau pour ${COUT_PASSAGE} étoiles.`;
+function montrerRegles(n) {
+  $('popup-titre').textContent = n.titre;
+  $('popup-texte').innerHTML = `<p>${REGLES[n.type]}</p><p>${RAPPEL_ETOILES}</p>`;
+  $('popup').classList.remove('hidden');
+}
+$('popup-ok').addEventListener('click', () => $('popup').classList.add('hidden'));
+$('btn-regles').addEventListener('click', () => montrerRegles(L[etat.ouvert]));
+
+
+function niveauReussi(etoilesGagnees = 2) {
+  const suivant = etat.done + 1;
+  etat.done = suivant;
+  etat.etoiles += etoilesGagnees;
+  // Le niveau suivant s'ouvre après un délai aléatoire entre 0 et 10 minutes
+  etat.dispoA = Date.now() + aleat(0, 10 * 60) * 1000;
+  etat.ouvert = null;
+  etat.debut = null;
+  etat.qi = 0;
+  if (etat.done >= L.length) etat.fini = true;
+  sauver();
+  rendreCarte();
+}
+
+/* ============ ÉNIGME ============ */
+// Réponse souple : la saisie doit contenir au moins une formulation de chaque groupe
+function motsCles(saisie, groupes) {
+  if (!groupes) return false;
+  const t = norm(saisie);
+  return groupes.every(g => g.some(m => t.includes(norm(m))));
+}
+function ecranEnigme(n) {
+  $('zone-niveau').innerHTML = `
+    <p>${n.q}</p>
+    <form id="f-e" autocomplete="off">
+      <input id="r-e" placeholder="Ta réponse" required>
+      <div class="row"><button type="submit">Valider</button></div>
+    </form>
+    <div class="erreur" id="e-e"></div>`;
+  $('f-e').addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (estBonne($('r-e').value, n.rep) || motsCles($('r-e').value, n.mots)) niveauReussi();
+    else $('e-e').textContent = "Ce n'est pas ça. Relis bien la question.";
+  });
+  $('r-e').focus();
+}
+
+/* ============ QUIZ ============ */
+function ecranQuiz(n) {
+  const q = n.qs[etat.qi];
+  $('zone-niveau').innerHTML = `
+    <p class="kicker" style="color:#8a6a2a">Question ${etat.qi + 1} sur ${n.qs.length}</p>
+    <p>${q.q}</p>
+    <form id="f-q" autocomplete="off">
+      <input id="r-q" placeholder="Ta réponse" required>
+      <div class="row"><button type="submit">Valider</button></div>
+    </form>
+    <div class="erreur" id="e-q"></div>`;
+  $('f-q').addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (estBonne($('r-q').value, q.rep)) {
+      etat.qi++;
+      if (etat.qi >= n.qs.length) { etat.qi = 0; niveauReussi(); }
+      else { sauver(); ecranQuiz(n); }
+    } else {
+      etat.qi = 0; sauver();
+      $('e-q').textContent = "Une réponse est fausse : le quiz reprend depuis la première question.";
+      setTimeout(() => { if (etat.ouvert !== null) ecranQuiz(n); }, 1400);
+    }
+  });
+  $('r-q').focus();
+}
+
+/* ============ MÉMOIRE ============ */
+function ecranMemory(n) {
+  const z = $('zone-niveau');
+  const total = n.paires.length * 2;
+  const cols = total <= 16 ? 4 : 6;
+  z.innerHTML = `<p>Retrouve toutes les paires.</p><div class="grille-m" id="g-m" style="grid-template-columns:repeat(${cols},1fr)"></div>`;
+  const cartes = [...n.paires, ...n.paires]
+    .map(e => ({ e, etat: 'fermee' }))
+    .sort(() => Math.random() - 0.5);
+  let ouvertes = [];
+  let trouvees = 0;
+  let bloque = false;
+  const dessiner = () => {
+    const g = $('g-m');
+    if (!g) return;
+    g.innerHTML = '';
+    cartes.forEach((c, idx) => {
+      const d = document.createElement('div');
+      d.className = 'carte ' + (c.etat === 'trouvee' ? 'trouvee' : (c.etat === 'ouverte' ? 'ouverte' : ''));
+      d.textContent = c.etat === 'fermee' ? '❄' : c.e;
+      d.addEventListener('click', () => clic(idx));
+      g.appendChild(d);
+    });
+  };
+  const clic = idx => {
+    const c = cartes[idx];
+    if (bloque || c.etat !== 'fermee') return;
+    c.etat = 'ouverte';
+    ouvertes.push(idx);
+    dessiner();
+    if (ouvertes.length === 2) {
+      const [a, b] = ouvertes.map(k => cartes[k]);
+      if (a.e === b.e) {
+        a.etat = 'trouvee'; b.etat = 'trouvee';
+        ouvertes = []; trouvees++;
+        dessiner();
+        if (trouvees === n.paires.length) setTimeout(niveauReussi, 500);
+      } else {
+        bloque = true;
+        setTimeout(() => {
+          cartes[ouvertes[0]].etat = 'fermee';
+          cartes[ouvertes[1]].etat = 'fermee';
+          ouvertes = []; bloque = false;
+          dessiner();
+        }, 900);
+      }
+    }
+  };
+  dessiner();
+}
+
+/* ============ MATCH-3 ============ */
+const N = 7;
+const COULEURS = ['#e0574f', '#2f6b4f', '#d8b36a', '#4a7bd0', '#b45fc9'];
+let plateau, sel, score, coups, cibleCourante, verrou;
+function randC() { return Math.floor(Math.random() * COULEURS.length); }
+function trouverMatches() {
+  const m = new Set();
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const v = plateau[r][c];
+    if (c <= N - 3 && v >= 0 && v === plateau[r][c + 1] && v === plateau[r][c + 2]) { m.add(r * N + c); m.add(r * N + c + 1); m.add(r * N + c + 2); }
+    if (r <= N - 3 && v >= 0 && v === plateau[r + 1][c] && v === plateau[r + 2][c]) { m.add(r * N + c); m.add((r + 1) * N + c); m.add((r + 2) * N + c); }
+  }
+  return [...m];
+}
+function gravite() {
+  for (let c = 0; c < N; c++) {
+    const col = [];
+    for (let r = N - 1; r >= 0; r--) if (plateau[r][c] >= 0) col.push(plateau[r][c]);
+    while (col.length < N) col.push(randC());
+    for (let r = N - 1; r >= 0; r--) plateau[r][c] = col[N - 1 - r];
+  }
+}
+function resoudre() {
+  let pts = 0, m;
+  while ((m = trouverMatches()).length) {
+    pts += m.length * 10;
+    m.forEach(i => { plateau[Math.floor(i / N)][i % N] = -1; });
+    gravite();
+  }
+  return pts;
+}
+function echanger(a, b) {
+  const r1 = Math.floor(a / N), c1 = a % N, r2 = Math.floor(b / N), c2 = b % N;
+  const t = plateau[r1][c1]; plateau[r1][c1] = plateau[r2][c2]; plateau[r2][c2] = t;
+}
+function ecranMatch3(n) {
+  cibleCourante = n.cible;
+  score = 0; coups = n.coups; sel = null; verrou = false;
+  plateau = [...Array(N)].map(() => [...Array(N)].map(randC));
+  resoudre();
+  $('zone-niveau').innerHTML = `
+    <div class="score"><span>Score : <b id="s-score">0</b> / ${cibleCourante}</span><span>Coups : <b id="s-coups">${coups}</b></span></div>
+    <div class="grille-c" id="g-c" style="grid-template-columns:repeat(${N},1fr);max-width:360px"></div>
+    <div class="erreur" id="e-c"></div>`;
+  dessinerMatch3();
+}
+function dessinerMatch3() {
+  const g = $('g-c');
+  if (!g) return;
+  g.innerHTML = '';
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const i = r * N + c;
+    const d = document.createElement('div');
+    d.className = 'tuile' + (sel === i ? ' sel' : '');
+    d.style.background = COULEURS[plateau[r][c]];
+    d.addEventListener('click', () => clicTuile(i));
+    g.appendChild(d);
+  }
+  $('s-score').textContent = score;
+  $('s-coups').textContent = coups;
+}
+function clicTuile(i) {
+  if (verrou) return;
+  if (sel === null) { sel = i; dessinerMatch3(); return; }
+  if (sel === i) { sel = null; dessinerMatch3(); return; }
+  const adj = Math.abs(Math.floor(sel / N) - Math.floor(i / N)) + Math.abs(sel % N - i % N) === 1;
+  if (!adj) { sel = i; dessinerMatch3(); return; }
+  const a = sel; sel = null;
+  echanger(a, i);
+  if (trouverMatches().length === 0) {
+    echanger(a, i);
+    $('e-c').textContent = "Ça n'aligne rien. Essaie une autre case.";
+    dessinerMatch3();
+    return;
+  }
+  $('e-c').textContent = '';
+  coups--;
+  score += resoudre();
+  dessinerMatch3();
+  if (score >= cibleCourante) {
+    verrou = true;
+    $('e-c').className = 'ok';
+    $('e-c').textContent = 'Bravo, le score est atteint !';
+    setTimeout(niveauReussi, 900);
+  } else if (coups <= 0) {
+    verrou = true;
+    $('e-c').className = 'erreur';
+    $('e-c').textContent = 'Plus de coups. Le niveau reprend depuis le début.';
+    setTimeout(() => { if (etat.ouvert !== null) ecranMatch3(L[etat.ouvert]); }, 1600);
+  }
+}
+
+/* ============ SIMON ============ */
+const SIMON_COULEURS = ['#e0574f', '#2f6b4f', '#d8b36a', '#4a7bd0'];
+function ecranSimon(n) {
+  let seq = [], pos = 0, montre = false, tour = 0;
+  $('zone-niveau').innerHTML = `
+    <p id="s-info"></p>
+    <div class="simon" id="s-pads">${SIMON_COULEURS.map((c, k) => `<div class="pad" data-k="${k}" style="background:${c}"></div>`).join('')}</div>
+    <div class="erreur" id="s-err"></div>`;
+  const pads = [...document.querySelectorAll('#s-pads .pad')];
+  const allumer = (k, ms) => new Promise(res => {
+    pads[k].classList.add('on');
+    setTimeout(() => { pads[k].classList.remove('on'); setTimeout(res, 250); }, ms);
+  });
+  const montrerSeq = async () => {
+    montre = true;
+    $('s-info').textContent = `Tour ${tour + 1} sur ${n.tours} : regarde bien…`;
+    await new Promise(r => setTimeout(r, 600));
+    for (const k of seq) await allumer(k, 500);
+    montre = false;
+    pos = 0;
+    $('s-info').textContent = `Tour ${tour + 1} sur ${n.tours} : à toi de jouer.`;
+  };
+  const tourSuivant = () => { seq.push(aleat(0, 3)); tour = seq.length - 1; montrerSeq(); };
+  const recommencer = () => { seq = []; tour = 0; $('s-err').textContent = "Raté ! La séquence repart de zéro."; setTimeout(() => { $('s-err').textContent = ''; tourSuivant(); }, 1200); };
+  pads.forEach(p => p.addEventListener('click', () => {
+    if (montre) return;
+    const k = parseInt(p.dataset.k, 10);
+    allumer(k, 200);
+    if (k !== seq[pos]) { recommencer(); return; }
+    pos++;
+    if (pos === seq.length) {
+      if (seq.length >= n.tours) { setTimeout(niveauReussi, 500); return; }
+      $('s-info').textContent = 'Bien joué ! Tour suivant…';
+      setTimeout(tourSuivant, 900);
+    }
+  }));
+  tourSuivant();
+}
+
+/* ============ TAQUIN ============ */
+function ecranTaquin(n) {
+  const S = n.taille, T = S * S;
+  const solution = [...Array(T - 1)].map((_, i) => i + 1).concat([0]);
+  let t = solution.slice();
+  // Mélange par coups légaux depuis l'état résolu : le puzzle reste toujours soluble
+  let vide = T - 1;
+  for (let k = 0; k < 400; k++) {
+    const r = Math.floor(vide / S), c = vide % S;
+    const voisins = [];
+    if (r > 0) voisins.push(vide - S);
+    if (r < S - 1) voisins.push(vide + S);
+    if (c > 0) voisins.push(vide - 1);
+    if (c < S - 1) voisins.push(vide + 1);
+    const j = voisins[aleat(0, voisins.length - 1)];
+    t[vide] = t[j]; t[j] = 0; vide = j;
+  }
+  $('zone-niveau').innerHTML = `<p>${n.image ? "Reconstitue l'image complète. La case vide peut bouger." : `Remets les tuiles dans l'ordre, de 1 à ${T - 1}, la case vide en bas à droite.`}</p><div class="taquin" id="g-t" style="grid-template-columns:repeat(${S},1fr);max-width:${S >= 5 ? 440 : 320}px"></div>`;
+  const dessiner = () => {
+    const g = $('g-t');
+    if (!g) return;
+    g.innerHTML = '';
+    t.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'taq' + (v === 0 ? ' vide' : '');
+      if (n.image && v !== 0) {
+        // Chaque tuile montre le morceau de l'image qui correspond à sa place d'origine
+        const k = v - 1, r = Math.floor(k / S), c = k % S;
+        d.classList.add('img');
+        d.style.backgroundImage = `url('${n.image}')`;
+        d.style.backgroundSize = `${S * 100}% ${S * 100}%`;
+        d.style.backgroundPosition = `${(c / (S - 1)) * 100}% ${(r / (S - 1)) * 100}%`;
+      } else {
+        d.textContent = v === 0 ? '' : v;
+      }
+      d.addEventListener('click', () => clic(i));
+      g.appendChild(d);
+    });
+  };
+  const clic = i => {
+    const v = t.indexOf(0);
+    const adj = Math.abs(Math.floor(v / S) - Math.floor(i / S)) + Math.abs(v % S - i % S) === 1;
+    if (!adj) return;
+    t[v] = t[i]; t[i] = 0;
+    dessiner();
+    if (t.every((x, k) => x === solution[k])) setTimeout(niveauReussi, 500);
+  };
+  dessiner();
+}
+
+/* ============ GRILLE FINALE ============ */
+function melanger(tab) {
+  const t = tab.slice();
+  for (let i = t.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [t[i], t[j]] = [t[j], t[i]];
+  }
+  return t;
+}
+function gagnerGrille(n) {
+  etat.grille = null;
+  sauver();
+  niveauReussi(2);
+}
+const SEUIL_GRILLE = 22; // bonnes réponses nécessaires pour débloquer le cadeau (ou deviner l'image)
+const COUT_GRILLE = 15;  // étoiles pour débloquer le cadeau sans atteindre le seuil
+function ecranGrille(n) {
+  if (!etat.grille || !etat.grille.qs) {
+    etat.grille = { qs: melanger([...Array(n.questions.length).keys()]).slice(0, 30), qi: 0, bonnes: 0, revele: [], ordre: melanger([...Array(n.cases).keys()]), flash: null, bilan: false };
+  }
+  const g = etat.grille;
+  if (g.bilan) return ecranBilanGrille(n);
+  const q = n.questions[g.qs[g.qi]];
+  const cases = [...Array(n.cases)].map((_, i) => `<div class="cache${g.revele.includes(i) ? ' ouvert' : ''}"></div>`).join('');
+  // Question à choix multiples : les choix sont affichés, une seule réponse est acceptée
+  const saisie = q.choix
+    ? `<div class="choix">${q.choix.map((c, i) => `<button type="button" class="choix-btn" data-i="${i}">${c}</button>`).join('')}</div>`
+    : `<form id="f-g" autocomplete="off"><input id="r-g" placeholder="Ta réponse" required><div class="row"><button type="submit">Valider</button></div></form>`;
+  const flash = g.flash ? `<p class="${g.flash.ok ? 'ok' : 'erreur'}">${g.flash.texte}</p>` : '';
+  g.flash = null;
+  $('zone-niveau').innerHTML = `
+    <div class="grille-img" style="background-image:url('${n.image}')"><div class="grille-cache">${cases}</div></div>
+    <p class="center" style="margin-top:10px">Bonnes réponses : <b>${g.bonnes}</b> / ${SEUIL_GRILLE} nécessaires</p>
+    <p class="kicker" style="color:#8a6a2a">Question ${g.qi + 1} sur ${g.qs.length}</p>
+    ${flash}
+    ${q.image ? `<img src="${q.image}" alt="" style="width:100%;border-radius:12px;margin:6px 0">` : ''}
+    <p>${q.q}</p>
+    ${saisie}
+    <div class="erreur" id="e-g"></div>
+    ${blocDevine()}`;
+  // Une seule tentative par question : une erreur passe à la suivante
+  const traiter = valeur => {
+    const juste = estBonne(valeur, q.rep);
+    if (juste) { g.bonnes++; g.revele.push(g.ordre[g.revele.length]); }
+    g.flash = juste ? { ok: true, texte: 'Bonne réponse !' } : { ok: false, texte: 'Ce n\'est pas la bonne réponse.' };
+    g.qi++;
+    if (g.bonnes >= SEUIL_GRILLE) return gagnerGrille(n);
+    if (g.qi >= g.qs.length) g.bilan = true;
+    sauver();
+    ecranGrille(n);
+  };
+  if (q.choix) {
+    document.querySelectorAll('.choix-btn').forEach(b =>
+      b.addEventListener('click', () => traiter(q.choix[parseInt(b.dataset.i, 10)])));
+  } else {
+    $('f-g').addEventListener('submit', ev => { ev.preventDefault(); traiter($('r-g').value); });
+  }
+  branchDevine(n);
+}
+// Bloc « deviner le cadeau à partir de l'image »
+function blocDevine() {
+  return `<hr style="border:0;border-top:1px dashed #c9a660;margin:14px 0">
+    <p><b>Tu crois avoir deviné le métier de l'atelier ?</b></p>
+    <form id="f-devine" autocomplete="off">
+      <input id="r-devine" placeholder="Le métier est…">
+      <div class="row"><button type="submit" class="ghost">Je devine</button></div>
+    </form>
+    <div class="erreur" id="e-devine"></div>`;
+}
+function branchDevine(n) {
+  const f = $('f-devine');
+  if (!f) return;
+  f.addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (estBonne($('r-devine').value.replace(/^\s*(le|la|les|l'|un|une|du|de|des)\s*/i, ''), n.devine)) gagnerGrille(n);
+    else $('e-devine').textContent = "Ce n'est pas ça. Regarde bien l'image, ou réponds aux questions.";
+  });
+}
+function ecranBilanGrille(n) {
+  const g = etat.grille;
+  const cases = [...Array(n.cases)].map((_, i) => `<div class="cache${g.revele.includes(i) ? ' ouvert' : ''}"></div>`).join('');
+  $('zone-niveau').innerHTML = `
+    <div class="grille-img" style="background-image:url('${n.image}')"><div class="grille-cache">${cases}</div></div>
+    <p class="center" style="margin-top:10px">Tu as <b>${g.bonnes}</b> bonne(s) réponse(s) sur ${g.qs.length}. Il&nbsp;en&nbsp;fallait&nbsp;${SEUIL_GRILLE}.</p>
+    <div class="center" style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:12px">
+      <button type="button" id="b-debloque"${etat.etoiles >= COUT_GRILLE ? '' : ' disabled'}>Débloquer pour ${COUT_GRILLE} ★</button>
+      <button type="button" id="b-retente" class="ghost">Recommencer avec d'autres questions</button>
+    </div>
+    <p class="center">Tu as ${etat.etoiles} ★.</p>
+    <div class="erreur" id="e-bilan"></div>
+    ${blocDevine()}`;
+  $('b-debloque').addEventListener('click', () => {
+    if (etat.etoiles < COUT_GRILLE) { $('e-bilan').textContent = `Il te faut ${COUT_GRILLE} étoiles.`; return; }
+    etat.etoiles -= COUT_GRILLE;
+    gagnerGrille(n);
+  });
+  $('b-retente').addEventListener('click', () => { etat.grille = null; sauver(); ecranGrille(n); });
+  branchDevine(n);
+}
+$('fin-cadeau').innerHTML = MONDE.fin;
+
+/* ============ BYPASS ============ */
+$('btn-lettre').addEventListener('click', () => {
+  $('form-lettre').classList.toggle('hidden');
+  $('code-lettre').focus();
+});
+$('form-lettre').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (sha256Hex(norm($('code-lettre').value)) === BYPASS) {
+    $('code-lettre').value = '';
+    $('retour-lettre').className = 'ok';
+    $('retour-lettre').textContent = 'Passage accordé.';
+    setTimeout(() => {
+      $('retour-lettre').textContent = '';
+      if (etat.fini) return;
+      if (etat.ouvert !== null) { niveauReussi(0); return; }
+      etat.dispoA = 0; sauver(); rendreCarte();
+    }, 400);
+  } else {
+    $('retour-lettre').className = 'erreur';
+    $('retour-lettre').textContent = 'Rien à faire ici.';
+  }
+});
+
+/* ============ DÉMARRAGE ============ */
+if (etat.fini) montrer('ecran-fin');
+else if (etat.ouvert !== null) afficherNiveau();
+else rendreCarte();
+</script>
+</body>
+</html>

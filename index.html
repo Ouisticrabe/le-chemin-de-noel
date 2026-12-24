@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le chemin de Noël</title>
+<meta name="claude:search" content="Sommaire d'une chasse au trésor de Noël en quatre mondes. Chaque monde se débloque quand le précédent est terminé. Ambiance festive et hivernale, en français, jouable sur téléphone.">
+<style>
+:root{--bg:#1d2b26;--card:#f7f1e6;--ink:#1d2b26;--accent:#e0574f;--gold:#d8b36a;--muted:#5f6e66;--green:#2f6b4f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at top,#2d4a40,var(--bg));color:var(--card);padding:24px 16px}
+main{width:100%;max-width:520px;margin:0 auto}
+.kicker{text-align:center;letter-spacing:.2em;font-size:.72rem;text-transform:uppercase;color:var(--gold)}
+h1{font-family:Georgia,serif;font-weight:normal;font-size:2rem;margin:.3rem 0 .6rem;text-align:center}
+.intro{text-align:center;color:#d9e4dc;margin:0 0 22px;line-height:1.5}
+.monde{display:block;background:var(--card);color:var(--ink);border-radius:18px;padding:18px 20px;margin:0 0 14px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.monde .num{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:#8a6a2a}
+.monde .titre{font-family:Georgia,serif;font-size:1.25rem;margin:4px 0}
+.monde .etat{font-size:.92rem;color:var(--muted)}
+.monde.verrou{background:#3a4a43;color:#b9c6bf;pointer-events:none}
+.monde.verrou .num,.monde.verrou .etat{color:#b9c6bf}
+.monde.fait{border:2px solid var(--gold)}
+.monde .badge{float:right;font-size:.8rem;font-weight:600;color:var(--green)}
+.pied{text-align:center;font-size:.85rem;color:#b9c6bf;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Pour toi</div>
+  <h1>Le chemin de Noël</h1>
+  <p class="intro">Quatre mondes à traverser, l'un après l'autre. Termine un monde pour ouvrir le suivant.</p>
+  <div id="liste"></div>
+  <p class="pied">Ta progression est gardée sur cet appareil.</p>
+</main>
+<script>
+const MONDES = [
+  { titre: "L'atelier du Père Noël", href: "monde-1.html" },
+  { titre: "Le studio des souvenirs", href: "monde-2.html" },
+  { titre: "La table des souvenirs", href: "monde-3.html" },
+  { titre: "Le chalet de l'hiver", href: "monde-4.html" }
+];
+const CLES = ["noel-monde-1", "noel-monde-2", "noel-monde-3", "noel-monde-4"];
+function lire(cle) { try { return JSON.parse(localStorage.getItem(cle) || "{}"); } catch (e) { return {}; } }
+function fini(i) { return lire(CLES[i]).fini === true; }
+function afficher() {
+  const liste = document.getElementById("liste");
+  liste.innerHTML = MONDES.map((m, i) => {
+    const deverrouille = i === 0 || fini(i - 1);
+    const estFini = fini(i);
+    if (!deverrouille) {
+      return `<div class="monde verrou"><div class="num">Monde ${i + 1}</div><div class="titre">???</div><div class="etat">Se débloque quand le monde ${i} est terminé.</div></div>`;
+    }
+    const badge = estFini ? '<span class="badge">Terminé ✓</span>' : "";
+    const etat = estFini ? "Terminé. Tu peux y revenir." : "À jouer";
+    return `<a class="monde${estFini ? " fait" : ""}" href="${m.href}">${badge}<div class="num">Monde ${i + 1}</div><div class="titre">${m.titre}</div><div class="etat">${etat}</div></a>`;
+  }).join("");
+}
+afficher();
+</script>
+</body>
+</html>

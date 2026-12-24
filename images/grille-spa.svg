@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f1ec"/><stop offset="1" stop-color="#b8d2c4"/></linearGradient>
+    <linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd6dc"/><stop offset="1" stop-color="#4fa3b0"/></linearGradient>
+    <linearGradient id="pierre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c8c7a"/><stop offset="1" stop-color="#6e6052"/></linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <!-- bambous -->
+  <g fill="#6f9b6a"><rect x="40" y="40" width="10" height="220"/><rect x="54" y="60" width="8" height="200"/><rect x="530" y="30" width="10" height="240"/></g>
+  <g fill="#8fb88a"><ellipse cx="60" cy="70" rx="28" ry="8" transform="rotate(-20 60 70)"/><ellipse cx="520" cy="60" rx="30" ry="8" transform="rotate(25 520 60)"/></g>
+  <!-- bassin -->
+  <ellipse cx="300" cy="300" rx="250" ry="70" fill="url(#pierre)"/>
+  <ellipse cx="300" cy="296" rx="220" ry="56" fill="url(#eau)"/>
+  <path d="M170 290 q30 -10 60 0 t60 0 M330 310 q30 -10 60 0 t60 0" stroke="#e9fbff" stroke-width="3" fill="none" opacity="0.7"/>
+  <!-- pierres chaudes -->
+  <ellipse cx="200" cy="330" rx="30" ry="14" fill="#7a6a5a"/>
+  <ellipse cx="260" cy="342" rx="26" ry="12" fill="#8c7a68"/>
+  <ellipse cx="410" cy="338" rx="34" ry="14" fill="#6b5b4b"/>
+  <!-- vapeur -->
+  <path d="M240 230 Q226 196 244 166" stroke="#ffffff" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.8"/>
+  <path d="M300 220 Q284 180 304 140" stroke="#ffffff" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.8"/>
+  <path d="M360 230 Q344 196 364 166" stroke="#ffffff" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.8"/>
+  <!-- fleurs de lavande et serviette -->
+  <g fill="#8a6fc0"><circle cx="500" cy="250" r="6"/><circle cx="512" cy="240" r="6"/><circle cx="504" cy="228" r="6"/><circle cx="520" cy="256" r="6"/></g>
+  <path d="M500 258 V 320" stroke="#4f7a4a" stroke-width="4"/>
+  <rect x="100" y="104" width="130" height="26" rx="10" fill="#d9c3a8"/>
+</svg>

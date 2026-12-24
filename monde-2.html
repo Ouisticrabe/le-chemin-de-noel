@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le studio des souvenirs</title>
+<meta name="claude:search" content="Un monde d'une chasse au trésor de Noël : des niveaux à résoudre puis une grille de 30 questions qui dévoile une image. Ambiance festive et hivernale, en français, jouable sur téléphone.">
+<style>
+:root{--bg:#14231f;--bg2:#2d4a40;--card:#f7f1e6;--ink:#1d2b26;--rouge:#e0574f;--vert:#2f6b4f;--or:#d8b36a;--muted:#5f6e66}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at top,var(--bg2),var(--bg));color:var(--card);display:flex;justify-content:center;padding:20px 14px}
+main{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:Georgia,serif;font-weight:normal;font-size:1.7rem;margin:.2rem 0;text-align:center;line-height:1.2}
+.kicker{text-align:center;letter-spacing:.2em;font-size:.72rem;text-transform:uppercase;color:var(--or)}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+p{line-height:1.55;margin:0 0 10px}
+button{font:inherit;border:0;border-radius:999px;padding:12px 20px;background:var(--rouge);color:#fff;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(1.07)}
+button.ghost{background:transparent;color:#8a6a2a;border:1px solid #c9a660}
+button{min-height:44px}
+button:disabled{opacity:.45;cursor:not-allowed}
+#ecran-fin{padding-top:max(24px,env(safe-area-inset-top))}
+#ecran-fin h1{margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+input{width:100%;font:inherit;font-size:1.05rem;padding:13px;border-radius:12px;border:2px solid #d9cdb4;background:#fff;color:var(--ink);margin:6px 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.center{text-align:center}
+.hidden{display:none!important}
+.grille-img{position:relative;width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background-size:cover;background-position:center}
+.grille-cache{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr)}
+.cache{background:#1d2b26;opacity:.95;transition:opacity .6s}
+.cache.ouvert{opacity:0}
+
+.choix{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.choix-btn{background:#fff;color:var(--ink);border:2px solid #d9cdb4;border-radius:12px;padding:12px 14px;font:inherit;text-align:left;cursor:pointer}
+.choix-btn:hover{border-color:var(--or)}
+
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.popup-carte{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;max-width:440px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.popup-carte h2{font-family:Georgia,serif;font-weight:normal;margin:4px 0 10px;font-size:1.4rem}
+.erreur{color:#b53a33;min-height:1.3em;font-size:.95rem;margin-top:8px}
+.ok{color:var(--vert);min-height:1.3em;font-weight:600;margin-top:8px}
+.indices{margin-top:10px;font-style:italic;color:var(--muted)}
+.indices p{margin:4px 0}
+/* carte */
+.chemin{display:flex;flex-direction:column;align-items:center;gap:0;padding:10px 0}
+.noeud{position:relative;width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem;border:4px solid #0b1412;box-shadow:0 6px 0 rgba(0,0,0,.35);cursor:default;user-select:none}
+.noeud.fait{background:var(--or);color:var(--ink)}
+.noeud.dispo{background:var(--rouge);color:#fff;cursor:pointer;animation:pulse 1.4s infinite}
+.noeud.attente{background:#4a6b60;color:#fff;font-size:.8rem}
+.noeud.verrou{background:#333;color:#777}
+.noeud.chateau{width:96px;height:96px;font-size:2rem}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.lien{width:6px;height:34px;background:rgba(255,255,255,.25);border-radius:3px}
+.noeud-wrap{display:flex;flex-direction:column;align-items:center}
+.etiquette{font-size:.8rem;color:var(--card);margin-top:4px;min-height:1.1em;text-align:center}
+.bloc-carte{display:flex;flex-direction:column;align-items:center}
+/* mini-jeux */
+.grille-m{display:grid;gap:8px}
+.carte{aspect-ratio:1;border-radius:12px;background:var(--vert);display:flex;align-items:center;justify-content:center;font-size:1.6rem;cursor:pointer;user-select:none;border:2px solid rgba(255,255,255,.15)}
+.carte.ouverte{background:#fff;color:var(--ink)}
+.carte.trouvee{background:var(--or);color:var(--ink);opacity:.7}
+.grille-c{display:grid;gap:4px;justify-content:center;margin:0 auto}
+.tuile{width:100%;aspect-ratio:1;border-radius:10px;cursor:pointer;border:3px solid transparent}
+.tuile.sel{border-color:#fff;transform:scale(.92)}
+.score{display:flex;justify-content:space-between;font-weight:600;margin-bottom:10px}
+.taquin{display:grid;gap:6px;max-width:320px;margin:0 auto}
+.taq{aspect-ratio:1;border-radius:10px;background:var(--vert);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;cursor:pointer}
+.taq.vide{background:transparent;cursor:default}
+.taq.img{background-color:#24583f;border-radius:6px;font-size:0}
+.simon{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:300px;margin:12px auto}
+.pad{aspect-ratio:1;border-radius:18px;cursor:pointer;opacity:.55;transition:opacity .15s}
+.pad.on{opacity:1;filter:brightness(1.3)}
+/* fin */
+.voucher{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;border-left:6px solid var(--rouge)}
+.voucher h2{font-family:Georgia,serif;font-weight:normal;margin:0 0 8px;font-size:1.3rem}
+.voucher .small{font-size:.93rem;color:var(--muted);line-height:1.6}
+.voucher .small b{color:var(--ink)}
+/* bypass */
+#lettre{margin-top:6px;text-align:center}
+#lettre input{max-width:260px;margin:8px auto 0;display:block}
+@media print{body{background:#fff;color:#000}.noprint{display:none!important}}
+
+.pendu-mot{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.case-lettre{width:34px;height:42px;border-bottom:3px solid var(--or);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700}
+.clavier{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.touche{background:#fff;color:#2a2118;min-height:44px;border:1px solid #d9cdb4;border-radius:8px;padding:8px 0;font:inherit;font-weight:600;cursor:pointer}
+.touche:disabled{opacity:.35;cursor:default}
+.lum-grille{display:grid;gap:8px;max-width:320px;margin:12px auto}
+.lum{aspect-ratio:1;border-radius:10px;background:#2a2a2a;cursor:pointer;border:2px solid #444}
+.lum.on{background:#f5c95c;box-shadow:0 0 14px #f5c95c;border-color:#fff3c4}
+.code-ligne{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px 0}
+.code-slot{width:42px;height:42px;border-radius:50%;border:2px solid #c9a660;cursor:pointer}
+.code-retour{font-size:.95rem;min-width:70px;text-align:center}
+.intrus-grille{display:grid;gap:6px;max-width:360px;margin:12px auto;grid-template-columns:repeat(6,1fr)}
+.intrus-case{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:#fff;border:1px solid #e3d7bf;border-radius:8px;cursor:pointer}
+.intrus-case.ok{background:#d8ecd9;border-color:#2f6b4f}
+.ordre-choix{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.ordre-btn{background:#fff;border:2px solid #d9cdb4;border-radius:12px;padding:12px;font:inherit;cursor:pointer}
+.ordre-btn.fait{background:#d8ecd9;border-color:#2f6b4f}
+.aire{position:relative;height:300px;max-width:360px;margin:12px auto;background:linear-gradient(#17324a,#24583f);border-radius:14px;overflow:hidden}
+.flocon{position:absolute;font-size:1.8rem;cursor:pointer;user-select:none}
+</style>
+</head>
+<body>
+<main>
+
+<!-- Carte du monde -->
+<section id="ecran-carte" class="card hidden">
+  <div class="kicker">Monde 2</div>
+  <h1>Le studio des souvenirs</h1>
+  <p class="center" id="resume-carte"></p>
+  <div id="carte" class="bloc-carte"></div>
+</section>
+
+<!-- Niveau ouvert -->
+<section id="ecran-niveau" class="hidden">
+  <div class="row" style="margin-bottom:8px"><a href="index.html" class="ghost" style="text-decoration:none;padding:13px 22px;border-radius:999px;border:1px solid #c9a660;color:#8a6a2a;font-weight:600">Sommaire</a><button class="ghost" id="btn-retour">← Retour à la carte</button></div>
+  <div class="card">
+    <div class="kicker" id="num-niveau"></div>
+    <h1 id="titre-niveau"></h1>
+    <div id="zone-niveau"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="btn-indice1">Indice 1</button>
+      <button class="ghost" id="btn-indice2">Indice 2</button>
+      <button class="ghost" id="btn-indice3">Indice 3</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="ghost" id="btn-regles">? Comment jouer</button>
+      <button class="ghost" id="btn-passer">Passer le niveau (10 ★)</button>
+    </div>
+    <div class="indices" id="indices"></div>
+  </div>
+</section>
+
+<!-- Fin du monde -->
+<section id="ecran-fin" class="hidden">
+  <div class="kicker">Monde terminé</div>
+  <h1>Le coffre du studio s'ouvre</h1>
+  <div id="fin-cadeau"></div>
+  <div class="card center" style="margin-top:14px"><p>Le monde suivant t'attend. Reviens au sommaire pour le découvrir.</p><p style="margin-top:12px"><a href="index.html" style="color:#8a6a2a;font-weight:600">← Retour au sommaire</a></p></div>
+  <div class="center noprint" style="margin-top:12px"><button class="ghost" onclick="window.print()">Imprimer</button></div>
+</section>
+
+<!-- Pop-up « Comment jouer » -->
+<div id="popup" class="popup hidden">
+  <div class="popup-carte">
+    <div class="kicker" style="color:#8a6a2a">Comment jouer</div>
+    <h2 id="popup-titre"></h2>
+    <div id="popup-texte"></div>
+    <div class="center" style="margin-top:12px"><button id="popup-ok">Compris</button></div>
+  </div>
+</div>
+
+<!-- Bypass discret -->
+<div id="lettre" class="noprint">
+  <button class="ghost" id="btn-lettre" style="font-size:.8rem;padding:6px 12px">Lettre du Père Noël</button>
+  <form id="form-lettre" class="hidden">
+    <input id="code-lettre" autocomplete="off" placeholder="Code">
+  </form>
+  <div id="retour-lettre" class="erreur"></div>
+</div>
+
+</main>
+
+<script>
+/* ============ DONNÉES ============
+   Réponses stockées sous forme d'empreintes SHA-256 (réponse normalisée : minuscules,
+   sans accents, sans espaces ni ponctuation). */
+
+// Image du taquin, intégrée au code pour fonctionner sans fichier séparé
+const NOEL_TAQUIN = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500"><defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14233a"/><stop offset="1" stop-color="#2d4a70"/></linearGradient></defs><rect width="500" height="500" fill="url(#ciel)"/><g fill="#f4e7b5"><circle cx="40" cy="40" r="2.5"/><circle cx="120" cy="70" r="2"/><circle cx="60" cy="150" r="2.5"/><circle cx="180" cy="30" r="2"/><circle cx="300" cy="50" r="2.5"/><circle cx="460" cy="40" r="2"/><circle cx="470" cy="180" r="2.5"/><circle cx="30" cy="260" r="2"/><circle cx="420" cy="260" r="2.5"/><circle cx="90" cy="300" r="2"/><circle cx="460" cy="330" r="2"/></g><circle cx="410" cy="90" r="36" fill="#f4e7b5"/><circle cx="422" cy="80" r="32" fill="#2d4a70" opacity="0.35"/><polygon points="250,95 320,205 180,205" fill="#2f6b4f"/><polygon points="250,150 345,290 155,290" fill="#2f6b4f"/><polygon points="250,215 370,370 130,370" fill="#24583f"/><rect x="230" y="370" width="40" height="40" fill="#6b4a2b"/><polygon points="250,50 258,72 281,72 262,86 269,108 250,95 231,108 238,86 219,72 242,72" fill="#d8b36a"/><g><circle cx="225" cy="180" r="8" fill="#e0574f"/><circle cx="282" cy="180" r="8" fill="#4a7bd0"/><circle cx="205" cy="250" r="9" fill="#d8b36a"/><circle cx="260" cy="240" r="9" fill="#e0574f"/><circle cx="305" cy="265" r="9" fill="#b45fc9"/><circle cx="180" cy="320" r="9" fill="#4a7bd0"/><circle cx="240" cy="320" r="9" fill="#d8b36a"/><circle cx="300" cy="330" r="9" fill="#e0574f"/><circle cx="340" cy="340" r="9" fill="#d8b36a"/></g><path d="M0 410 Q125 380 250 405 T500 400 V500 H0Z" fill="#f7f9fc"/><rect x="80" y="420" width="70" height="55" fill="#e0574f"/><rect x="107" y="420" width="16" height="55" fill="#d8b36a"/><rect x="340" y="430" width="85" height="45" fill="#2f6b4f"/><rect x="377" y="430" width="11" height="45" fill="#d8b36a"/><rect x="190" y="440" width="50" height="35" fill="#4a7bd0"/><rect x="211" y="440" width="8" height="35" fill="#f7f9fc"/><g fill="#ffffff" opacity="0.85"><circle cx="60" cy="350" r="3"/><circle cx="440" cy="300" r="3"/><circle cx="150" cy="230" r="2.5"/><circle cx="390" cy="200" r="2.5"/><circle cx="20" cy="470" r="2.5"/><circle cx="470" cy="470" r="3"/></g></svg>`);
+
+const MONDE = {
+  "nom": "Le studio des souvenirs",
+  "cadeau": "bon Photobox 50 €",
+  "fin": "<div class=\"voucher\"><h2>Un bon Photobox de 50 €</h2><div style=\"font-size:56px;line-height:1.2;margin:12px 0\" aria-hidden=\"true\">🎁 50 €</div><div class=\"small\"><b>Photobox</b><br>Tes plus beaux souvenirs à imprimer. Le code te sera remis en main propre.</div></div>",
+  "niveaux": [
+    {
+      "type": "pendu",
+      "titre": "Le mot caché",
+      "q": "L'art de capturer la lumière pour fabriquer des images. Tu as 5 vies.",
+      "vies": 5,
+      "lettres": [
+        "148de9c5a7a44d19e56cd9ae1a554bf67847afb0c58f6e12fa29ac7ddfca9940",
+        "aaa9402664f1a41f40ebbc52c9993eb66aeb366602958fdfaa283b71e64db123",
+        "65c74c15a686187bb6bbf9958f494fc6b80068034a659a9ad44991b08c58f2d2",
+        "e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8",
+        "65c74c15a686187bb6bbf9958f494fc6b80068034a659a9ad44991b08c58f2d2",
+        "cd0aa9856147b6c5b4ff2b7dfee5da20aa38253099ef1b4a64aced233c9afe29",
+        "454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1",
+        "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+        "148de9c5a7a44d19e56cd9ae1a554bf67847afb0c58f6e12fa29ac7ddfca9940",
+        "aaa9402664f1a41f40ebbc52c9993eb66aeb366602958fdfaa283b71e64db123",
+        "de7d1b721a1e0632b7cf04edf5032c8ecffa9f9a08492152b926f1a5a7e765d7",
+        "3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea"
+      ],
+      "indices": [
+        "Il commence par un P.",
+        "Il contient un G.",
+        "Il finit par -ie."
+      ]
+    },
+    {
+      "type": "lumieres",
+      "titre": "Les lumières de la pellicule",
+      "q": "Éteins toutes les lumières. Un clic change la case cliquée et ses voisines directes.",
+      "taille": 3,
+      "melanges": 6,
+      "indices": [
+        "Commence par un coin.",
+        "Une case allumée sur le bord se règle en cliquant la case juste en dessous.",
+        "Traite une ligne à la fois, de haut en bas."
+      ]
+    },
+    {
+      "type": "code",
+      "titre": "Le code du studio",
+      "q": "Trouve le code secret : 4 couleurs, dans le bon ordre. Un rond plein = bonne couleur à la bonne place. Un rond vide = bonne couleur mal placée.",
+      "pos": 5,
+      "essais": 9,
+      "couleurs": [
+        "#e0574f",
+        "#2f6b4f",
+        "#4a7bd0",
+        "#d8b36a",
+        "#b45fc9",
+        "#f08c3a"
+      ],
+      "indices": [
+        "Teste une couleur différente à chaque case pour savoir lesquelles existent.",
+        "Les retours disent combien de couleurs sont justes, pas où elles sont.",
+        "Fixe une case et change les autres pour isoler sa couleur."
+      ]
+    },
+    {
+      "type": "enigme",
+      "titre": "La question du studio",
+      "q": "Quel est le plus long fleuve de France ?",
+      "rep": [
+        "3bae9665d6c839d02d12bf5003240764596001c00dc9badd12a8e0d321978040"
+      ],
+      "indices": [
+        "Il traverse le centre du pays.",
+        "Son nom commence par un L.",
+        "Il se jette dans l'océan Atlantique."
+      ]
+    },
+    {
+      "type": "intrus",
+      "titre": "Trouve les intrus",
+      "q": "Quatre étoiles ne sont pas comme les autres. Clique-les toutes.",
+      "base": "⭐",
+      "intrus": "🌟",
+      "nombre": 4,
+      "taille": 8,
+      "indices": [
+        "Regarde les pointes de chaque étoile.",
+        "Un intrus a un éclat en plus.",
+        "Ils sont quatre sur soixante-quatre cases."
+      ]
+    },
+    {
+      "type": "ordre",
+      "titre": "Remets l'histoire dans l'ordre",
+      "q": "Clique les appareils dans l'ordre où ils sont apparus, du plus ancien au plus récent.",
+      "items": [
+        "Le daguerréotype",
+        "Le Kodak n°1",
+        "Le Leica",
+        "Le Polaroid",
+        "Le premier appareil numérique"
+      ],
+      "indices": [
+        "Le plus ancien porte le nom de Louis Daguerre.",
+        "Le Leica arrive après le Kodak n°1, mais avant le Polaroid.",
+        "Le numérique arrive en dernier."
+      ]
+    },
+    {
+      "type": "attrape",
+      "titre": "Les flocons du studio",
+      "q": "Clique sur les flocons avant qu'ils ne disparaissent. Tu peux en rater trois.",
+      "total": 16,
+      "objectif": 12,
+      "tolerance": 3,
+      "visible": 1000,
+      "intervalle": 650,
+      "indices": [
+        "Un flocon reste visible environ une seconde et demie.",
+        "Il en faut douze, sur seize.",
+        "Ne te précipite pas : les flocons reviennent un par un."
+      ]
+    },
+    {
+      "type": "enigme",
+      "titre": "Le collège",
+      "q": "Au collège, quand Rémi a fait un malaise, qui l'a emmené à l'infirmerie ?",
+      "rep": [
+        "2a8a9d9de613f585b27f0aaea46cfa10cb4aa92c384dc0c5277a9497bbd2290d",
+        "2a8a9d9de613f585b27f0aaea46cfa10cb4aa92c384dc0c5277a9497bbd2290d",
+        "aa648df3028fe8e18e65357cdbe443bea26b59ab0983adebd5b24e38855ca562",
+        "028a4f5a22b2c2d32ae3d3f767ef9a89183b87e3bb9f555c40ede884e7811cfc"
+      ],
+      "indices": [
+        "Ça s'est passé au collège, pas à la maison.",
+        "Une autre fille voulait t'accompagner, mais ce n'est pas elle qui l'a fait.",
+        "Son prénom a trois syllabes et commence par un S."
+      ]
+    },
+    {
+      "type": "lumieres",
+      "titre": "Le grand écran",
+      "q": "Même règle, sur une grille plus grande.",
+      "taille": 4,
+      "melanges": 14,
+      "indices": [
+        "Les coins ne se règlent qu'avec deux cases.",
+        "Le centre se règle avec cinq cases.",
+        "Commence par la première ligne."
+      ]
+    },
+    {
+      "type": "enigme",
+      "titre": "Le terrain",
+      "q": "Lors d'un entraînement de futsal, Rémi a blessé une joueuse, Rachida. Quel sport pratiquait-elle à côté ?",
+      "rep": [
+        "c39ab4805a1f8550b1339310482a38a36b6fce511d94a72d36d93cc87e0a952f",
+        "eba445765801bf0fd7424d34c45104b70a756c800ccd38caf2fd88215571f94d"
+      ],
+      "indices": [
+        "Ce n'est pas Maëva, mais une autre joueuse de la même équipe.",
+        "On le pratique avec des gants, dans une salle.",
+        "Ça commence par un B et finit par un E."
+      ]
+    },
+    {
+      "type": "grille",
+      "titre": "Le secret du studio",
+      "image": "images/grille-photobox.jpg",
+      "cases": 30,
+      "questions": [
+        {
+          "q": "Quel physicien a formulé la théorie de la relativité restreinte ?",
+          "rep": [
+            "79ea9358181884637163fbd61c06b22150f429636bdded87bdc70067db2396a4",
+            "ca97bb97ac007fef9d7de8c9b8ef2f254074f8983e2703c8304e983e7966385f"
+          ]
+        },
+        {
+          "q": "Qui a obtenu en 1826 la première photographie permanente ?",
+          "rep": [
+            "9438793a9f3f0cba9e2707bbeda758c456dd19d86ea881be176377299048fabe",
+            "b580eca0bb9ef8253c983bb74366f2ec6e0a9707fa4572eb6ce8fb555dccad71",
+            "9438793a9f3f0cba9e2707bbeda758c456dd19d86ea881be176377299048fabe"
+          ]
+        },
+        {
+          "q": "En quelle année est sorti le premier film de la saga Star Wars ?",
+          "rep": [
+            "576c85c584f60555c2a024cbb99dfbbdb5f58c3bdcf28dbc8ea315fd46a388f3"
+          ]
+        },
+        {
+          "q": "Quel réalisateur a tourné « Vertigo » ?",
+          "rep": [
+            "67c0aec4c51fa4311768641cac1dac4e271e78f4c1c76e0889fdb26ab72afe32",
+            "ea128aca8590bb993b1e3814da661b42f59c8044453d95b2dafc86ae6597a760"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Slovénie ?",
+          "rep": [
+            "651d1631568b824d42c853b983b2fd6a6ee2bf595062a93b02507c90b0d5c1e1"
+          ]
+        },
+        {
+          "q": "Quel écrivain a écrit « Madame Bovary » ?",
+          "rep": [
+            "d3bad2cc418ac3b09e3c4020c59fd312a6f54eb55bb080e1ab817edc10f12dea",
+            "67922693f7b8e5f62befbe3a2e524f52f7288ed63a3bd7a8f1b6b4d509d6d96f"
+          ]
+        },
+        {
+          "q": "Quel est le plus grand désert du monde en superficie totale ?",
+          "choix": [
+            "Sahara",
+            "Antarctique",
+            "Gobi",
+            "Arctique"
+          ],
+          "rep": [
+            "d0589b8528bd2f202019b77eca3a56f726bd3245143dbc0d840290408d7e2035"
+          ]
+        },
+        {
+          "q": "Quel mathématicien a donné son nom à la suite 1, 1, 2, 3, 5, 8… ?",
+          "rep": [
+            "9e258d1804965ab218e17023f248a3e1efe0ef3f8fd0693938dcd76433e96c09",
+            "490a17083b6b1149c3c82f9831978af77a8ec2cd6793f1ef766a2690049b7970"
+          ]
+        },
+        {
+          "q": "Quel peintre a réalisé « La Liberté guidant le peuple » ?",
+          "rep": [
+            "be15a1f970ae0411a22ace8af442d2d0b13985211362578b4898584de7c0dbcb",
+            "bbfb4faa44a7a08268cfe840aff0fea9a2a61906259011606a7c92c464cb0fca"
+          ]
+        },
+        {
+          "q": "Quel est le plus long fleuve d'Europe ?",
+          "choix": [
+            "Danube",
+            "Volga",
+            "Rhin",
+            "Loire"
+          ],
+          "rep": [
+            "26a63eceb26c993aa5617cd97f8d982f2c644f850991d371cf0f287a23c61950"
+          ]
+        },
+        {
+          "q": "Quel gaz compose environ 78 % de l'atmosphère terrestre ?",
+          "rep": [
+            "7be8a488bbeb0a6e9077a078885c268f00dc66396487961768524c30094b72ec",
+            "dda016adb55dba384ced276bad06f92685002376f5028a6036402ce93bc713a4"
+          ]
+        },
+        {
+          "q": "Combien de côtés possède un décagone ?",
+          "rep": [
+            "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
+            "1828cb7d38ef013910528534e7ca3716e9f2ddde751e15bffceeb0dc43144382"
+          ]
+        },
+        {
+          "q": "Dans quel pays est né le haïku ?",
+          "rep": [
+            "d30474416c8d0021b99fd8240da9539f512203c67133d64a018761ec2a37daa8"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de l'Islande ?",
+          "rep": [
+            "590986da71c21fe7db5aecccdce73f94adeac832225216782b21383b7091ab48",
+            "590986da71c21fe7db5aecccdce73f94adeac832225216782b21383b7091ab48"
+          ]
+        },
+        {
+          "q": "Quel est le symbole chimique de l'argent ?",
+          "choix": [
+            "Ar",
+            "Ag",
+            "Au",
+            "As"
+          ],
+          "rep": [
+            "9aaf680776b98fd17fe63376120525cbcdffc01bc66f71df96b6e90b87f39b86"
+          ]
+        },
+        {
+          "q": "Qui a composé « La Flûte enchantée » ?",
+          "rep": [
+            "06fca49e873e311ce7dac2de09b1f01193b94248daff30b9ca7a1ef7c6dfc471",
+            "95c9844ce02bab1b9bff82b7dce8ae81c693a799dbbff223d983753160b08f4f"
+          ]
+        },
+        {
+          "q": "Quel architecte a conçu la Sagrada Família ?",
+          "rep": [
+            "80765ddc1df45e60b086d5889b8a0bc2ca979a0678362cbbdec8f261c32f9685",
+            "80765ddc1df45e60b086d5889b8a0bc2ca979a0678362cbbdec8f261c32f9685",
+            "c7847067e9124d1edcb6e1a490bda8271cc29d6cedb9e4d1d03f0d9560c4dcfc"
+          ]
+        },
+        {
+          "q": "Quel est l'élément le plus abondant de l'univers ?",
+          "rep": [
+            "6c4d12dd6e8b649654de9e03f10dd386d3d12c4b89093763c9c59431f97cdd68",
+            "6c4d12dd6e8b649654de9e03f10dd386d3d12c4b89093763c9c59431f97cdd68"
+          ]
+        },
+        {
+          "q": "En quelle année la Troisième République a-t-elle été proclamée en France ?",
+          "choix": [
+            "1848",
+            "1870",
+            "1889",
+            "1914"
+          ],
+          "rep": [
+            "cf085574d40ec95878b1c306a9b2432d86c05f888edc87a39708000b3e58b5f9"
+          ]
+        },
+        {
+          "q": "Quel est le plus grand pays d'Afrique par superficie ?",
+          "choix": [
+            "Soudan",
+            "Algérie",
+            "RDC",
+            "Libye"
+          ],
+          "rep": [
+            "f28704a78a5efef716ea73c6816ffe6b96f8d9d39cca7a628983b542de8686c6"
+          ]
+        },
+        {
+          "q": "Quelle est la plus grande planète du système solaire ?",
+          "rep": [
+            "1e9cc37678c0112d7a394909256c2a5998a6e57e2b0d82209900e1456e51b7eb"
+          ]
+        },
+        {
+          "q": "Combien de joueurs compte une équipe de rugby à XV sur le terrain ?",
+          "rep": [
+            "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",
+            "2ad2eebb37252daba3d7afbd8723389af5a0b76c3a048e0ce0cae2a6fc1fcc11"
+          ]
+        },
+        {
+          "q": "Quel peintre a réalisé la série des Nymphéas ?",
+          "rep": [
+            "f1e978b9b267e4445a3f01b80e1d2cb3d3d9a0cd044577c943aa9bd6718d7a05",
+            "e42d44eab3d138300f178847b90c8202e3f40085281e45e23edc38bb5f62188b"
+          ]
+        },
+        {
+          "q": "Quel est l'instrument qui possède 88 touches ?",
+          "rep": [
+            "1d78e018e405ef26b7f7581336a2a4c556c3783eaa763978cbd7d2ddd0adb3ad"
+          ]
+        },
+        {
+          "q": "Quel peintre a réalisé « Les Tournesols » ?",
+          "rep": [
+            "63358acc3fd27e08be0376717ccb6d72aeebcb85def1f776c8450fa1400ff77b",
+            "f8663e2bf877d8d4c80c2428af736077e79fefb9e245479ffe9c21c2c914179b"
+          ]
+        },
+        {
+          "q": "Quels frères ont présenté le cinématographe en 1895 ?",
+          "rep": [
+            "c905fb6e3bdbad92354471ca90e7ad180dab721f6e095225c82c0f34c7409bdc",
+            "8bb738d611a171bb8aa8c9b8bae77d98c295c22dbb114639ac00f78c9e0a418d",
+            "844bcf3ef78ceab2284bbe97686b4bdad80e587e82efc8c9270e93cc7e3bf0ad",
+            "04698094e3fe4da6fa236a3e21cc30011904363ff63fb65fa085867d91405224"
+          ]
+        },
+        {
+          "q": "Quel est le plus petit pays du monde ?",
+          "choix": [
+            "Monaco",
+            "Vatican",
+            "Saint-Marin",
+            "Liechtenstein"
+          ],
+          "rep": [
+            "4291aaa5f2b8712d425c891fad449c4bb523ab9d04aa5507ddde9d910b5485de"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Lettonie ?",
+          "rep": [
+            "339b94cb560c3c338713872ca0caf8fb603586d3885548a4417ffdc08357d52f"
+          ]
+        },
+        {
+          "q": "Combien de continents compte-t-on généralement ?",
+          "choix": [
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "rep": [
+            "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"
+          ]
+        },
+        {
+          "q": "Quel est le symbole chimique de l'or ?",
+          "choix": [
+            "Ag",
+            "Au",
+            "Or",
+            "Gd"
+          ],
+          "rep": [
+            "632cd2fea71dcde005af4e07f14b8bc1f68b63d9c1b373dc6048fb87e90af22b"
+          ]
+        },
+        {
+          "q": "Comment s'appelle la fête des lumières à Lyon ?",
+          "rep": [
+            "21f5c7c679da2cc99ca048d03456cef9f09f9d11dca3102be417c2419954ba1c",
+            "21f5c7c679da2cc99ca048d03456cef9f09f9d11dca3102be417c2419954ba1c"
+          ]
+        },
+        {
+          "q": "Quel organe permet de voir ?",
+          "rep": [
+            "a0fb903525dc10dccaa4bd72bed4fe5b24ae8346b8a7343edce84172feb7085a",
+            "b996a86d3ff430cb912a1f0da3e5f402c5c29f94d7b79594c8b4399e981bcdd6"
+          ]
+        },
+        {
+          "q": "Qui a peint « Le Radeau de la Méduse » ?",
+          "rep": [
+            "5142d4804644eece76e0fe78963e5f541d4630223b618d04b84fec9bda4c3c0c",
+            "9a885f338c7979fb496ed0fe1549eb0333f08e903bef01e5eab2f1e27eb91e8d"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale du Kenya ?",
+          "rep": [
+            "a5c49775b0a68d9f4dbd6c5cf41ed119aaf4c3df1a2a0f6c06c2ac966ab43e04"
+          ]
+        },
+        {
+          "q": "Quel réalisateur a dirigé « Le Parrain » ?",
+          "rep": [
+            "d9c1299582a87e3da8a226a6aae11693275b5cc72c2e2e4ea67b79b949693523",
+            "2abba01f21f25b3faf5d8597268b9ae395a8f265cc02072c3855abb8517608fd"
+          ]
+        },
+        {
+          "q": "En quelle année la tour Eiffel a-t-elle été inaugurée ?",
+          "choix": [
+            "1869",
+            "1889",
+            "1900",
+            "1925"
+          ],
+          "rep": [
+            "285f8e7a01879313d77ac190b169982649e54303f4dcbff74f5d298f8f830aa2"
+          ]
+        },
+        {
+          "q": "Combien de nombres premiers existe-t-il entre 1 et 10 ?",
+          "choix": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "rep": [
+            "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+          ]
+        },
+        {
+          "q": "Quel mouvement artistique réunit Monet, Renoir et Sisley ?",
+          "rep": [
+            "717e2f29864e689b4f02e5d8956c34669ffd1320b6a7a1cf172e46c74afeef91",
+            "a6d791b49149926c216c030de25f0f9654cd7fb36d0b853af44f0ea92eb8c9fa"
+          ]
+        },
+        {
+          "q": "Quel auteur a écrit « La Divine Comédie » ?",
+          "rep": [
+            "16814e8cd706b29de1ba77f011fd96f1b245ca6641b3af63b0f787af54284f90",
+            "2ac63aeda15c756a70c197a4650e45d4b4e3fcbf68c00bb36727c1714d0ea99a"
+          ]
+        },
+        {
+          "q": "Quel est le lac le plus profond du monde ?",
+          "choix": [
+            "Baïkal",
+            "Baikal",
+            "Tanganyika",
+            "Victoria",
+            "Caspienne"
+          ],
+          "rep": [
+            "63f7984aa9bc955664613e6a1e026fd2bb286afa63bbe68480753c236e1089f2"
+          ]
+        },
+        {
+          "q": "Combien de cordes possède un violon ?",
+          "rep": [
+            "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+            "a8dbf0437f641177de58fe8c05cb5e4c70a3eecdb018df2993e9424ec2092bee"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale du Pérou ?",
+          "rep": [
+            "00211591ce366b871a8d3851499f9441d8c41e944e0f9bf18087b1f343e2d56d"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Croatie ?",
+          "rep": [
+            "4f6d3544216cc7e2562891eddd095c65c49cc9fcc90d4f564c5f0c5a0625dc19"
+          ]
+        },
+        {
+          "q": "Qui a découvert la radioactivité naturelle en 1896 ?",
+          "rep": [
+            "0c9e9ce7d0e6fad922c4d707d444b4d4ed519bc3616c928b96226ae04bb1eec5",
+            "ce07658ea9e3e1806ce971d103f4a74549de237af234380842e165f81f55fe46"
+          ]
+        },
+        {
+          "q": "Quel écrivain est l'auteur de « Notre-Dame de Paris » ?",
+          "rep": [
+            "0478721f1106c2a631a90181bac7efc77767a3903eb9220687bff8a14e940fa7",
+            "3406a6418bcaa19f776d8c05f9c8d2be2ad2485edeff536d9692d28d50aa3ebf"
+          ]
+        },
+        {
+          "q": "Quelle est la plus grande mer fermée d'Asie centrale ?",
+          "rep": [
+            "4ee1199156ddb7f30f277170ba46ff843887f12e75893383034b67e691b080a0",
+            "e25368e91aa85c8337a93a4bd5fd683f33654d00098ca752112279900085577b"
+          ]
+        },
+        {
+          "q": "En quelle unité mesure-t-on l'intensité lumineuse ?",
+          "choix": [
+            "ampère",
+            "candela",
+            "lumen",
+            "watt"
+          ],
+          "rep": [
+            "101e7df3b885c6a301d9a87c5c66663b7491cab90251b4b5dd3dca3d09c190f8"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de l'Éthiopie ?",
+          "rep": [
+            "01df47bf48a0cdc6dd54377a71d13da7c1a0472093c5fadc61af3e6cd53be532",
+            "01df47bf48a0cdc6dd54377a71d13da7c1a0472093c5fadc61af3e6cd53be532"
+          ]
+        },
+        {
+          "q": "Quel scientifique a donné son nom à l'unité de force ?",
+          "rep": [
+            "fd216818cecbc78c0aeb274521b1501a01a2226a23a9a6922abb824b12dd86c4",
+            "e601eb651a04c8e8804b00998168ea97497cab1a720fa7f181f77b4f22e876c6"
+          ]
+        },
+        {
+          "q": "Si Rémi rate une sortie sur l'autoroute, que va-t-il dire ?",
+          "choix": [
+            "Je me suis trompé",
+            "Le GPS a mal indiqué la sortie",
+            "C'était volontaire",
+            "REGARDE JE LUI AI MIS TEMPETE AVEC SA GOLF DE MERDE"
+          ],
+          "rep": [
+            "68f37ecd43861c21600268949d2957d93adc44a7503b2354c9ae9e1e350997c1"
+          ]
+        },
+        {
+          "q": "Si Rémi monte un meuble IKEA avec toi, que se passe-t-il ?",
+          "choix": [
+            "Il lit attentivement la notice",
+            "On se prend la tête en boucle",
+            "Il reste trois vis mystérieuses",
+            "Ça existera jamais"
+          ],
+          "rep": [
+            "97123b6bf5bc49e8dea0caa20561a4b7eff91a2e09618368a991b07a18d62d30"
+          ]
+        },
+        {
+          "q": "Quelle est la cryptomonnaie préférée de Rémi parmi ses principaux investissements ?",
+          "rep": [
+            "6b88c087247aa2f07ee1c5956b8e1a9f4c7f892a70e324f1bb3d161e05ca107b"
+          ]
+        },
+        {
+          "q": "Dans quelle ville d'Alsace as-tu photographié en août 2025 ?",
+          "rep": [
+            "9086cdf9770bb6b2c18efcb21227f378d2f2a87f3d3fc2476e1054c29723b475"
+          ]
+        },
+        {
+          "q": "Dans quelle ville de la baie de Somme as-tu pris des photos en août 2025 ?",
+          "rep": [
+            "8afd13fcfafdf127bd70b2b1ef1222b8135f5d3448609b6ec7df7364e6b55627",
+            "b41c850b16cae8686233fd5448885998d9c41702d037ab757782de08842fd762"
+          ]
+        },
+        {
+          "q": "Dans quelle station de Normandie as-tu pris des photos en août 2025 ?",
+          "rep": [
+            "9ede0aaef165223a0c97d83e969ca61e51f9918354af2c0ff71980135bf39777",
+            "f599232abfc33e1a4829c871d86c0f2be96b074185aa65c3e06cf2a35e2ec5e0",
+            "f599232abfc33e1a4829c871d86c0f2be96b074185aa65c3e06cf2a35e2ec5e0"
+          ]
+        },
+        {
+          "q": "Combien de cafés prends-tu par jour en moyenne ?",
+          "choix": [
+            "moins de 4",
+            "entre 4 et 6",
+            "plus de 6"
+          ],
+          "rep": [
+            "a24dd77645ce5b865aa740ecc02948c43f4af2bc09a2bc000e2c44bd004e5fa4"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale du Chili ?",
+          "rep": [
+            "49faaade493be8b6b6164ee67f7e4d101812a5dda970d6ca693dda8b8cf82e4b"
+          ]
+        },
+        {
+          "q": "Qui a peint « La Nuit étoilée » ?",
+          "rep": [
+            "63358acc3fd27e08be0376717ccb6d72aeebcb85def1f776c8450fa1400ff77b",
+            "f8663e2bf877d8d4c80c2428af736077e79fefb9e245479ffe9c21c2c914179b"
+          ]
+        },
+        {
+          "q": "Combien de planètes compte le système solaire ?",
+          "rep": [
+            "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",
+            "42761d9a2ec4d85c38aef15699bc18679216a48548d5c854ca300ec0892821dc"
+          ]
+        },
+        {
+          "q": "Quel est le plus grand mammifère terrestre ?",
+          "rep": [
+            "cd08c4c4316df20d9c30450fe776dcde4810029e641cde526c5bbffec1f770a3",
+            "cd08c4c4316df20d9c30450fe776dcde4810029e641cde526c5bbffec1f770a3",
+            "947793023158bed2751f2134a0b8c3bde2b0ed7b7ed3557f18cb5deadd2bebcb"
+          ]
+        },
+        {
+          "q": "Quel écrivain a créé le détective Hercule Poirot ?",
+          "rep": [
+            "b1c104f55c52f0308fa8ee03da90caf66adc886738cb97f8c3b69a9df674f826",
+            "ba27444a56b473225c5ca7aa0b24853f7b18d006a7a185c5587d77ee7931301c"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Norvège ?",
+          "rep": [
+            "8e016391c88c77d6773deab343b91f53bb64bfbc9ca18101844cb84c3d01e561"
+          ]
+        },
+        {
+          "q": "Quel est le symbole chimique du cuivre ?",
+          "rep": [
+            "e67be79550661604d9b9c646911c80d74f6c691613224c207fa7088c20698acd"
+          ]
+        },
+        {
+          "q": "Dans quelle ville se trouve le musée Guggenheim, dessiné par Frank Gehry ?",
+          "rep": [
+            "4762caacdc263debd37d3779c20550a2ffc29967acb4fdb1f6839c6c41176b13"
+          ]
+        },
+        {
+          "q": "En quelle année la Révolution française a-t-elle commencé ?",
+          "rep": [
+            "ced6f3c05e1dfefa8455fa60aacdd2d76ffd79489b631c2dbde22a74e927544b"
+          ]
+        },
+        {
+          "q": "Quel est le plus grand lac d'Afrique ?",
+          "rep": [
+            "4f081e45f3fc98f54a921ce886ef75fdb5c91f95a77de199f24d9b3726ce220b",
+            "ab1cb712f2dca756105160805501f4d6d8657d93d40b16eee4ecb5fd048d26eb"
+          ]
+        },
+        {
+          "q": "Quel compositeur a écrit les Quatre Saisons ?",
+          "rep": [
+            "14a47bae6a4c59ac4ce8c9572ead74a289ea029898b98fd3d0149a5055ae39a4",
+            "8111d9f39b9fbdf501d335e90abaa1b30990248c7c4a7a6269eda83123e78c2c"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale du Vietnam ?",
+          "rep": [
+            "f6844161f9f09f3662d617d4b57894543c648d2c82da63ebde4c8f0593a42f66",
+            "f6844161f9f09f3662d617d4b57894543c648d2c82da63ebde4c8f0593a42f66"
+          ]
+        },
+        {
+          "q": "Combien de joueurs compte une équipe de basket sur le terrain ?",
+          "rep": [
+            "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+            "ab8bf5eb556405527d7decd6af32402672efe99071e8417f9928bfa568063da6"
+          ]
+        },
+        {
+          "q": "Quel photographe a inventé le daguerréotype ?",
+          "rep": [
+            "9a5be1d058b4491596bbade25c0a6ed25b62bcf8746f1089a13617ed30477dc7",
+            "2771abc0fecaea093e579f7e37f85e8085045c398732c536299b8633544b6bcc"
+          ]
+        },
+        {
+          "q": "Quel pays a remporté la Coupe du monde de football en 1998 ?",
+          "rep": [
+            "2c598436e5575a5769b69986014588d52c2698414b623e81b2e776766c30eaba"
+          ]
+        },
+        {
+          "q": "Quelle est la capitale de la Colombie ?",
+          "rep": [
+            "4f18b075b430429762f19d880df444390a1168662086c74d825bf7f2240a58fc",
+            "4f18b075b430429762f19d880df444390a1168662086c74d825bf7f2240a58fc"
+          ]
+        },
+        {
+          "q": "Combien de fois Christine a-t-elle mangé sa boîte lors de sa dernière venue ?",
+          "rep": [
+            "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+            "a69cf3d89f86a8337ed4549d5f5726a7a88faff53fbd1e7fb323cf4b6c8bd865"
+          ]
+        },
+        {
+          "q": "Combien de fois Christine a-t-elle pleuré lors de sa dernière venue ?",
+          "choix": [
+            "2",
+            "0",
+            "On sait pas"
+          ],
+          "rep": [
+            "25551976344fa77100ca52759fe7a3ea25399f23269863b3d20ecf330ff919d7"
+          ]
+        },
+        {
+          "q": "Comment était la taille de ton père pour les arbres ?",
+          "rep": [
+            "3bb61db1bc03ff467681b512c23f20fd96117cac4e5bf51f0333c2b19ed3c8a7"
+          ]
+        },
+        {
+          "q": "Combien de fois Talia mange-t-elle par jour ?",
+          "choix": [
+            "2",
+            "3",
+            "Regarde elle fait la belle"
+          ],
+          "rep": [
+            "5836f9a37754c180833f5676a621279416f29a240a0805d10addab2eadec0c60"
+          ]
+        },
+        {
+          "q": "De combien de jours avons-nous raté le ferry en partant en Corse ?",
+          "rep": [
+            "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+            "68bca10eea2ba33f6f15a6ab0c7df2a49051a6541f9118d468b0585d5d60398b"
+          ]
+        },
+        {
+          "q": "Quand cette photo a-t-elle été prise ?",
+          "image": "images/masques.jpg",
+          "choix": [
+            "Septembre 2019",
+            "Août 2020",
+            "Juillet 2021"
+          ],
+          "rep": [
+            "32eef032fcdc2864873391e0728ddff52a418ac919ee1ca8347f13e84ebe5700"
+          ]
+        }
+      ],
+      "devine": [
+        "3e29583b0e8ebabd7bab96b32c0f99da5e4ea9bca90e5c7d67cfc3c96a912dbe",
+        "3e29583b0e8ebabd7bab96b32c0f99da5e4ea9bca90e5c7d67cfc3c96a912dbe",
+        "b468b2c012b750bdb48a96d2dd8f834e4b226852a389b13ef04e5f91eff2a8f6",
+        "9aa84fdded699860a8f45dc744539f4b8c03047671d292385871e196ac26f466",
+        "02ff2e34c747d3fea0187b240886abc99b73b54674fdd09a0d6e64be7c6f7ff3"
+      ],
+      "indices": [
+        "Chaque bonne réponse dévoile une case de l'image.",
+        "Il faut 22 bonnes réponses sur 30, ou deviner le cadeau à partir de l'image.",
+        "Une seule tentative par question : une erreur passe à la suivante."
+      ]
+    }
+  ]
+};
+
+
+
+
+
+
+const BYPASS = "90fa6e5c64784551be2adcecfcc9ca659e7659360d75d54d33027bb0b6cd1fde";
+
+/* ============ OUTILS ============ */
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const MIN = 60000;
+const heure = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
+// Coût en étoiles de chaque indice, dans l'ordre
+const COUTS_INDICES = [1, 2, 4];
+// Un niveau peut être passé en payant ce nombre d'étoiles
+const COUT_PASSAGE = 10;
+// Passer le temps d'attente entre deux niveaux
+const COUT_ATTENTE = 15;
+const aleat = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+/* SHA-256 écrit en JavaScript : marche partout, y compris depuis un fichier ouvert en local */
+const SHA_K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256Hex(texte) {
+  const octets = new TextEncoder().encode(texte);
+  const l = octets.length;
+  const taille = ((l + 9 + 63) >> 6) << 6;
+  const m = new Uint8Array(taille);
+  m.set(octets);
+  m[l] = 0x80;
+  const dv = new DataView(m.buffer);
+  const bits = l * 8;
+  dv.setUint32(taille - 4, bits >>> 0);
+  dv.setUint32(taille - 8, Math.floor(bits / 4294967296));
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const W = new Uint32Array(64);
+  for (let off = 0; off < taille; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i-15], 7) ^ rotr(W[i-15], 18) ^ (W[i-15] >>> 3);
+      const s1 = rotr(W[i-2], 17) ^ rotr(W[i-2], 19) ^ (W[i-2] >>> 10);
+      W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA_K[i] + W[i]) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    const v = [a, b, c, d, e, f, g, h];
+    H = H.map((x, i) => (x + v[i]) >>> 0);
+  }
+  return H.map(x => x.toString(16).padStart(8, '0')).join('');
+}
+function estBonne(saisie, liste) { return liste.includes(sha256Hex(norm(saisie))); }
+
+/* ============ ÉTAT (sauvegardé sur le téléphone si possible) ============
+   done : nombre de niveaux terminés
+   dispoA : moment où le niveau suivant devient jouable (timestamp)
+   ouvert : index du niveau ouvert, ou null
+   debut : moment d'ouverture du niveau ouvert (pour les indices)
+   qi : question en cours dans un quiz
+*/
+const CLE = 'noel-monde-2';
+let etat = { done: 0, dispoA: 0, ouvert: null, debut: null, qi: 0, fini: false, etoiles: 0, heuresVues: 0, lance: null, achats: {} };
+try { Object.assign(etat, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch (e) {}
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
+
+const L = MONDE.niveaux;
+
+function montrer(id) {
+  // Ne remonter en haut que lorsqu'on change vraiment d'écran (la carte se redessine chaque seconde)
+  const dejaAffiche = !$(id).classList.contains('hidden');
+  ['ecran-carte', 'ecran-niveau', 'ecran-fin'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  if (!dejaAffiche) window.scrollTo(0, 0);
+}
+
+/* ============ CARTE ============ */
+function estDispo(i) { return !etat.fini && i === etat.done && Date.now() >= etat.dispoA; }
+
+function rendreCarte() {
+  crediterHeures();
+  if (etat.fini) return montrer('ecran-fin');
+  montrer('ecran-carte');
+  const now = Date.now();
+  let h = '';
+  L.forEach((n, i) => {
+    let classe, texte = '', etiquette = '';
+    if (i < etat.done) { classe = 'fait'; texte = '✓'; }
+    else if (estDispo(i)) { classe = 'dispo'; texte = i + 1; etiquette = 'À jouer'; }
+    else if (i === etat.done) { classe = 'attente'; texte = mmss(etat.dispoA - now); etiquette = 'Ouvre dans'; }
+    else { classe = 'verrou'; texte = '?'; }
+    h += `<div class="noeud-wrap">
+      <div class="noeud ${classe}" data-i="${i}">${texte}</div>
+      <div class="etiquette">${etiquette || (i < etat.done ? n.titre : '')}</div>
+      ${classe === 'attente' ? `<button type="button" class="ghost btn-attente">Passer l'attente (${COUT_ATTENTE} ★)</button>` : ''}
+    </div>`;
+    if (i < L.length - 1) h += '<div class="lien"></div>';
+  });
+  h += `<div class="lien"></div><div class="noeud chateau verrou">🏰</div>`;
+  $('carte').innerHTML = h;
+  $('resume-carte').textContent = `★ ${etat.etoiles} étoile(s) · ` + (etat.done === 0
+    ? 'Clique sur un niveau pour commencer. Le suivant s\'ouvre après un délai aléatoire de 0 à 10 minutes.'
+    : `${etat.done} niveau(x) sur ${L.length} terminé(s).`);
+}
+
+function passerAttente() {
+  if (Date.now() >= etat.dispoA) return;
+  if (etat.etoiles < COUT_ATTENTE) {
+    $('resume-carte').textContent = `Il te faut ${COUT_ATTENTE} étoiles pour passer l'attente.`;
+    return;
+  }
+  etat.etoiles -= COUT_ATTENTE;
+  etat.dispoA = Date.now();
+  sauver();
+  rendreCarte();
+}
+
+$('carte').addEventListener('click', ev => {
+  if (ev.target.closest('.btn-attente')) return passerAttente();
+  const noeud = ev.target.closest('.noeud');
+  if (!noeud || !noeud.dataset.i) return;
+  const i = parseInt(noeud.dataset.i, 10);
+  if (estDispo(i)) ouvrirNiveau(i);
+});
+
+// Met à jour le compte à rebours chaque seconde
+setInterval(() => { if (!$('ecran-carte').classList.contains('hidden')) rendreCarte(); }, 1000);
+
+/* ============ NIVEAU ============ */
+function ouvrirNiveau(i) {
+  etat.ouvert = i;
+  etat.debut = etat.debut || Date.now();
+  etat.qi = 0;
+  sauver();
+  afficherNiveau();
+  montrerRegles(L[i]);
+}
+
+function afficherNiveau() {
+  const i = etat.ouvert;
+  if (i === null) return rendreCarte();
+  const n = L[i];
+  montrer('ecran-niveau');
+  $('num-niveau').textContent = `Niveau ${i + 1} sur ${L.length}`;
+  $('titre-niveau').textContent = n.titre;
+  $('zone-niveau').innerHTML = '';
+  crediterHeures();
+  majIndices();
+  afficherIndicesAchetes();
+  if (n.type === 'enigme') ecranEnigme(n);
+  if (n.type === 'quiz') ecranQuiz(n);
+  if (n.type === 'memory') ecranMemory(n);
+  if (n.type === 'match3') ecranMatch3(n);
+  if (n.type === 'simon') ecranSimon(n);
+  if (n.type === 'taquin') ecranTaquin(n);
+  if (n.type === 'pendu') ecranPendu(n);
+  if (n.type === 'lumieres') ecranLumieres(n);
+  if (n.type === 'code') ecranCode(n);
+  if (n.type === 'intrus') ecranIntrus(n);
+  if (n.type === 'ordre') ecranOrdre(n);
+  if (n.type === 'attrape') ecranAttrape(n);
+  if (n.type === 'grille') ecranGrille(n);
+}
+
+$('btn-retour').addEventListener('click', () => { etat.ouvert = null; etat.debut = null; sauver(); rendreCarte(); });
+
+/* Indices payants : 1, 2 puis 4 étoiles, achetés une seule fois par niveau */
+function majIndices() {
+  const liste = (etat.achats || {})[etat.ouvert] || [];
+  ['btn-indice1', 'btn-indice2', 'btn-indice3'].forEach((id, k) => {
+    $(id).textContent = liste[k] ? `Indice ${k + 1} (acheté)` : `Indice ${k + 1} (${COUTS_INDICES[k]} ★)`;
+  });
+  $('btn-passer').textContent = `Passer le niveau (${COUT_PASSAGE} ★)`;
+}
+function afficherIndice(txt) {
+  const p = document.createElement('p');
+  p.textContent = txt;
+  $('indices').appendChild(p);
+}
+function afficherIndicesAchetes() {
+  $('indices').innerHTML = '';
+  const liste = (etat.achats || {})[etat.ouvert] || [];
+  L[etat.ouvert].indices.forEach((t, k) => { if (liste[k]) afficherIndice(t); });
+}
+function acheterIndice(k) {
+  const i = etat.ouvert;
+  etat.achats = etat.achats || {};
+  const liste = etat.achats[i] || [false, false, false];
+  if (liste[k]) { afficherIndicesAchetes(); return; }
+  if (etat.etoiles < COUTS_INDICES[k]) {
+    $('indices').innerHTML = `<p>Il te faut ${COUTS_INDICES[k]} étoile(s) pour cet indice. Tu en as ${etat.etoiles}.</p>`;
+    return;
+  }
+  etat.etoiles -= COUTS_INDICES[k];
+  liste[k] = true;
+  etat.achats[i] = liste;
+  sauver();
+  majIndices();
+  afficherIndicesAchetes();
+}
+function passerNiveau() {
+  if (etat.etoiles < COUT_PASSAGE) {
+    $('indices').innerHTML = `<p>Il te faut ${COUT_PASSAGE} étoiles pour passer ce niveau. Tu en as ${etat.etoiles}.</p>`;
+    return;
+  }
+  etat.etoiles -= COUT_PASSAGE;
+  niveauReussi(0);
+}
+$('btn-indice1').addEventListener('click', () => acheterIndice(0));
+$('btn-indice2').addEventListener('click', () => acheterIndice(1));
+$('btn-indice3').addEventListener('click', () => acheterIndice(2));
+$('btn-passer').addEventListener('click', passerNiveau);
+
+/* Étoiles : 1 par heure depuis le premier lancement, crédit sur les heures non encore comptées */
+function crediterHeures() {
+  if (!etat.lance) { etat.lance = Date.now(); sauver(); }
+  const h = Math.floor((Date.now() - etat.lance) / 3600000);
+  if (h > etat.heuresVues) {
+    etat.etoiles += h - etat.heuresVues;
+    etat.heuresVues = h;
+    sauver();
+  }
+}
+
+/* Pop-up « Comment jouer » */
+const REGLES = {
+  enigme: "Lis la question et tape ta réponse. Les majuscules, les accents et les espaces ne comptent pas.",
+  quiz: "Réponds aux questions une par une. Une mauvaise réponse fait reprendre le quiz au début.",
+  memory: "Retourne deux cartes. Si elles sont identiques, elles restent visibles. Sinon, elles se referment : retiens leur place.",
+  match3: "Clique une tuile, puis une tuile voisine pour les échanger. Trois tuiles identiques alignées disparaissent. Atteins le score avant la fin des coups.",
+  simon: "Regarde la séquence de couleurs qui s'allume, puis répète-la dans le même ordre en cliquant. Chaque tour ajoute une couleur.",
+  taquin: "Fais glisser une tuile voisine de la case vide dans la case vide. Le but est de reconstituer l'image complète.",
+  grille: "Une seule tentative par question. Chaque bonne réponse dévoile une case de l'image. Il faut 22 bonnes réponses, ou deviner le cadeau à partir de l'image, pour le débloquer.",
+  pendu: "Tape une lettre. Si elle est dans le mot, elle apparaît à sa place. Sinon, tu perds une vie. Si tu tombes à zéro, le mot repart de zéro.",
+  lumieres: "Le but est d'éteindre toutes les cases. Un clic change la case cliquée et ses voisines directes (haut, bas, gauche, droite).",
+  code: "Trouve le code secret. Chaque proposition donne deux indications : ● = bonne couleur à la bonne place, ○ = bonne couleur mal placée.",
+  intrus: "Trois cases ne sont pas comme les autres. Clique dessus pour les trouver. Un clic sur une case normale ne pénalise pas, mais ne compte pas.",
+  ordre: "Clique les éléments du plus ancien au plus récent. Une erreur remet tout à zéro.",
+  attrape: "Clique les flocons avant qu'ils ne disparaissent. Tu peux en rater quelques-uns, mais pas trop."
+};
+const RAPPEL_ETOILES = `Un indice donne une piste, pas la réponse. Il coûte 1, 2 ou 4 étoiles selon son rang. Tu gagnes 2 étoiles à chaque niveau réussi, et 1 étoile par heure de jeu. Tu peux aussi passer l'attente d'un niveau pour ${COUT_ATTENTE} étoiles, ou passer un niveau pour ${COUT_PASSAGE} étoiles.`;
+function montrerRegles(n) {
+  $('popup-titre').textContent = n.titre;
+  $('popup-texte').innerHTML = `<p>${REGLES[n.type]}</p><p>${RAPPEL_ETOILES}</p>`;
+  $('popup').classList.remove('hidden');
+}
+$('popup-ok').addEventListener('click', () => $('popup').classList.add('hidden'));
+$('btn-regles').addEventListener('click', () => montrerRegles(L[etat.ouvert]));
+
+
+function niveauReussi(etoilesGagnees = 2) {
+  const suivant = etat.done + 1;
+  etat.done = suivant;
+  etat.etoiles += etoilesGagnees;
+  // Le niveau suivant s'ouvre après un délai aléatoire entre 0 et 10 minutes
+  etat.dispoA = Date.now() + aleat(0, 10 * 60) * 1000;
+  etat.ouvert = null;
+  etat.debut = null;
+  etat.qi = 0;
+  if (etat.done >= L.length) etat.fini = true;
+  sauver();
+  rendreCarte();
+}
+
+/* ============ ÉNIGME ============ */
+// Réponse souple : la saisie doit contenir au moins une formulation de chaque groupe
+function motsCles(saisie, groupes) {
+  if (!groupes) return false;
+  const t = norm(saisie);
+  return groupes.every(g => g.some(m => t.includes(norm(m))));
+}
+function ecranEnigme(n) {
+  $('zone-niveau').innerHTML = `
+    <p>${n.q}</p>
+    <form id="f-e" autocomplete="off">
+      <input id="r-e" placeholder="Ta réponse" required>
+      <div class="row"><button type="submit">Valider</button></div>
+    </form>
+    <div class="erreur" id="e-e"></div>`;
+  $('f-e').addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (estBonne($('r-e').value, n.rep) || motsCles($('r-e').value, n.mots)) niveauReussi();
+    else $('e-e').textContent = "Ce n'est pas ça. Relis bien la question.";
+  });
+  $('r-e').focus();
+}
+
+/* ============ QUIZ ============ */
+function ecranQuiz(n) {
+  const q = n.qs[etat.qi];
+  $('zone-niveau').innerHTML = `
+    <p class="kicker" style="color:#8a6a2a">Question ${etat.qi + 1} sur ${n.qs.length}</p>
+    <p>${q.q}</p>
+    <form id="f-q" autocomplete="off">
+      <input id="r-q" placeholder="Ta réponse" required>
+      <div class="row"><button type="submit">Valider</button></div>
+    </form>
+    <div class="erreur" id="e-q"></div>`;
+  $('f-q').addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (estBonne($('r-q').value, q.rep)) {
+      etat.qi++;
+      if (etat.qi >= n.qs.length) { etat.qi = 0; niveauReussi(); }
+      else { sauver(); ecranQuiz(n); }
+    } else {
+      etat.qi = 0; sauver();
+      $('e-q').textContent = "Une réponse est fausse : le quiz reprend depuis la première question.";
+      setTimeout(() => { if (etat.ouvert !== null) ecranQuiz(n); }, 1400);
+    }
+  });
+  $('r-q').focus();
+}
+
+/* ============ MÉMOIRE ============ */
+function ecranMemory(n) {
+  const z = $('zone-niveau');
+  const total = n.paires.length * 2;
+  const cols = total <= 16 ? 4 : 6;
+  z.innerHTML = `<p>Retrouve toutes les paires.</p><div class="grille-m" id="g-m" style="grid-template-columns:repeat(${cols},1fr)"></div>`;
+  const cartes = [...n.paires, ...n.paires]
+    .map(e => ({ e, etat: 'fermee' }))
+    .sort(() => Math.random() - 0.5);
+  let ouvertes = [];
+  let trouvees = 0;
+  let bloque = false;
+  const dessiner = () => {
+    const g = $('g-m');
+    if (!g) return;
+    g.innerHTML = '';
+    cartes.forEach((c, idx) => {
+      const d = document.createElement('div');
+      d.className = 'carte ' + (c.etat === 'trouvee' ? 'trouvee' : (c.etat === 'ouverte' ? 'ouverte' : ''));
+      d.textContent = c.etat === 'fermee' ? '❄' : c.e;
+      d.addEventListener('click', () => clic(idx));
+      g.appendChild(d);
+    });
+  };
+  const clic = idx => {
+    const c = cartes[idx];
+    if (bloque || c.etat !== 'fermee') return;
+    c.etat = 'ouverte';
+    ouvertes.push(idx);
+    dessiner();
+    if (ouvertes.length === 2) {
+      const [a, b] = ouvertes.map(k => cartes[k]);
+      if (a.e === b.e) {
+        a.etat = 'trouvee'; b.etat = 'trouvee';
+        ouvertes = []; trouvees++;
+        dessiner();
+        if (trouvees === n.paires.length) setTimeout(niveauReussi, 500);
+      } else {
+        bloque = true;
+        setTimeout(() => {
+          cartes[ouvertes[0]].etat = 'fermee';
+          cartes[ouvertes[1]].etat = 'fermee';
+          ouvertes = []; bloque = false;
+          dessiner();
+        }, 900);
+      }
+    }
+  };
+  dessiner();
+}
+
+/* ============ MATCH-3 ============ */
+const N = 7;
+const COULEURS = ['#e0574f', '#2f6b4f', '#d8b36a', '#4a7bd0', '#b45fc9'];
+let plateau, sel, score, coups, cibleCourante, verrou;
+function randC() { return Math.floor(Math.random() * COULEURS.length); }
+function trouverMatches() {
+  const m = new Set();
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const v = plateau[r][c];
+    if (c <= N - 3 && v >= 0 && v === plateau[r][c + 1] && v === plateau[r][c + 2]) { m.add(r * N + c); m.add(r * N + c + 1); m.add(r * N + c + 2); }
+    if (r <= N - 3 && v >= 0 && v === plateau[r + 1][c] && v === plateau[r + 2][c]) { m.add(r * N + c); m.add((r + 1) * N + c); m.add((r + 2) * N + c); }
+  }
+  return [...m];
+}
+function gravite() {
+  for (let c = 0; c < N; c++) {
+    const col = [];
+    for (let r = N - 1; r >= 0; r--) if (plateau[r][c] >= 0) col.push(plateau[r][c]);
+    while (col.length < N) col.push(randC());
+    for (let r = N - 1; r >= 0; r--) plateau[r][c] = col[N - 1 - r];
+  }
+}
+function resoudre() {
+  let pts = 0, m;
+  while ((m = trouverMatches()).length) {
+    pts += m.length * 10;
+    m.forEach(i => { plateau[Math.floor(i / N)][i % N] = -1; });
+    gravite();
+  }
+  return pts;
+}
+function echanger(a, b) {
+  const r1 = Math.floor(a / N), c1 = a % N, r2 = Math.floor(b / N), c2 = b % N;
+  const t = plateau[r1][c1]; plateau[r1][c1] = plateau[r2][c2]; plateau[r2][c2] = t;
+}
+function ecranMatch3(n) {
+  cibleCourante = n.cible;
+  score = 0; coups = n.coups; sel = null; verrou = false;
+  plateau = [...Array(N)].map(() => [...Array(N)].map(randC));
+  resoudre();
+  $('zone-niveau').innerHTML = `
+    <div class="score"><span>Score : <b id="s-score">0</b> / ${cibleCourante}</span><span>Coups : <b id="s-coups">${coups}</b></span></div>
+    <div class="grille-c" id="g-c" style="grid-template-columns:repeat(${N},1fr);max-width:360px"></div>
+    <div class="erreur" id="e-c"></div>`;
+  dessinerMatch3();
+}
+function dessinerMatch3() {
+  const g = $('g-c');
+  if (!g) return;
+  g.innerHTML = '';
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const i = r * N + c;
+    const d = document.createElement('div');
+    d.className = 'tuile' + (sel === i ? ' sel' : '');
+    d.style.background = COULEURS[plateau[r][c]];
+    d.addEventListener('click', () => clicTuile(i));
+    g.appendChild(d);
+  }
+  $('s-score').textContent = score;
+  $('s-coups').textContent = coups;
+}
+function clicTuile(i) {
+  if (verrou) return;
+  if (sel === null) { sel = i; dessinerMatch3(); return; }
+  if (sel === i) { sel = null; dessinerMatch3(); return; }
+  const adj = Math.abs(Math.floor(sel / N) - Math.floor(i / N)) + Math.abs(sel % N - i % N) === 1;
+  if (!adj) { sel = i; dessinerMatch3(); return; }
+  const a = sel; sel = null;
+  echanger(a, i);
+  if (trouverMatches().length === 0) {
+    echanger(a, i);
+    $('e-c').textContent = "Ça n'aligne rien. Essaie une autre case.";
+    dessinerMatch3();
+    return;
+  }
+  $('e-c').textContent = '';
+  coups--;
+  score += resoudre();
+  dessinerMatch3();
+  if (score >= cibleCourante) {
+    verrou = true;
+    $('e-c').className = 'ok';
+    $('e-c').textContent = 'Bravo, le score est atteint !';
+    setTimeout(niveauReussi, 900);
+  } else if (coups <= 0) {
+    verrou = true;
+    $('e-c').className = 'erreur';
+    $('e-c').textContent = 'Plus de coups. Le niveau reprend depuis le début.';
+    setTimeout(() => { if (etat.ouvert !== null) ecranMatch3(L[etat.ouvert]); }, 1600);
+  }
+}
+
+/* ============ SIMON ============ */
+const SIMON_COULEURS = ['#e0574f', '#2f6b4f', '#d8b36a', '#4a7bd0'];
+function ecranSimon(n) {
+  let seq = [], pos = 0, montre = false, tour = 0;
+  $('zone-niveau').innerHTML = `
+    <p id="s-info"></p>
+    <div class="simon" id="s-pads">${SIMON_COULEURS.map((c, k) => `<div class="pad" data-k="${k}" style="background:${c}"></div>`).join('')}</div>
+    <div class="erreur" id="s-err"></div>`;
+  const pads = [...document.querySelectorAll('#s-pads .pad')];
+  const allumer = (k, ms) => new Promise(res => {
+    pads[k].classList.add('on');
+    setTimeout(() => { pads[k].classList.remove('on'); setTimeout(res, 250); }, ms);
+  });
+  const montrerSeq = async () => {
+    montre = true;
+    $('s-info').textContent = `Tour ${tour + 1} sur ${n.tours} : regarde bien…`;
+    await new Promise(r => setTimeout(r, 600));
+    for (const k of seq) await allumer(k, 500);
+    montre = false;
+    pos = 0;
+    $('s-info').textContent = `Tour ${tour + 1} sur ${n.tours} : à toi de jouer.`;
+  };
+  const tourSuivant = () => { seq.push(aleat(0, 3)); tour = seq.length - 1; montrerSeq(); };
+  const recommencer = () => { seq = []; tour = 0; $('s-err').textContent = "Raté ! La séquence repart de zéro."; setTimeout(() => { $('s-err').textContent = ''; tourSuivant(); }, 1200); };
+  pads.forEach(p => p.addEventListener('click', () => {
+    if (montre) return;
+    const k = parseInt(p.dataset.k, 10);
+    allumer(k, 200);
+    if (k !== seq[pos]) { recommencer(); return; }
+    pos++;
+    if (pos === seq.length) {
+      if (seq.length >= n.tours) { setTimeout(niveauReussi, 500); return; }
+      $('s-info').textContent = 'Bien joué ! Tour suivant…';
+      setTimeout(tourSuivant, 900);
+    }
+  }));
+  tourSuivant();
+}
+
+/* ============ TAQUIN ============ */
+function ecranTaquin(n) {
+  const S = n.taille, T = S * S;
+  const solution = [...Array(T - 1)].map((_, i) => i + 1).concat([0]);
+  let t = solution.slice();
+  // Mélange par coups légaux depuis l'état résolu : le puzzle reste toujours soluble
+  let vide = T - 1;
+  for (let k = 0; k < 400; k++) {
+    const r = Math.floor(vide / S), c = vide % S;
+    const voisins = [];
+    if (r > 0) voisins.push(vide - S);
+    if (r < S - 1) voisins.push(vide + S);
+    if (c > 0) voisins.push(vide - 1);
+    if (c < S - 1) voisins.push(vide + 1);
+    const j = voisins[aleat(0, voisins.length - 1)];
+    t[vide] = t[j]; t[j] = 0; vide = j;
+  }
+  $('zone-niveau').innerHTML = `<p>${n.image ? "Reconstitue l'image complète. La case vide peut bouger." : `Remets les tuiles dans l'ordre, de 1 à ${T - 1}, la case vide en bas à droite.`}</p><div class="taquin" id="g-t" style="grid-template-columns:repeat(${S},1fr);max-width:${S >= 5 ? 440 : 320}px"></div>`;
+  const dessiner = () => {
+    const g = $('g-t');
+    if (!g) return;
+    g.innerHTML = '';
+    t.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'taq' + (v === 0 ? ' vide' : '');
+      if (n.image && v !== 0) {
+        // Chaque tuile montre le morceau de l'image qui correspond à sa place d'origine
+        const k = v - 1, r = Math.floor(k / S), c = k % S;
+        d.classList.add('img');
+        d.style.backgroundImage = `url('${n.image}')`;
+        d.style.backgroundSize = `${S * 100}% ${S * 100}%`;
+        d.style.backgroundPosition = `${(c / (S - 1)) * 100}% ${(r / (S - 1)) * 100}%`;
+      } else {
+        d.textContent = v === 0 ? '' : v;
+      }
+      d.addEventListener('click', () => clic(i));
+      g.appendChild(d);
+    });
+  };
+  const clic = i => {
+    const v = t.indexOf(0);
+    const adj = Math.abs(Math.floor(v / S) - Math.floor(i / S)) + Math.abs(v % S - i % S) === 1;
+    if (!adj) return;
+    t[v] = t[i]; t[i] = 0;
+    dessiner();
+    if (t.every((x, k) => x === solution[k])) setTimeout(niveauReussi, 500);
+  };
+  dessiner();
+}
+
+
+/* ============ PENDU (lettres cachées par hachage) ============ */
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+function ecranPendu(n) {
+  const revele = Array(n.lettres.length).fill('');
+  const tapees = new Set();
+  let vies = n.vies;
+  const z = $('zone-niveau');
+  const dessiner = () => {
+    z.innerHTML = `
+      <p>${n.q}</p>
+      <div class="pendu-mot">${revele.map(l => `<span class="case-lettre">${l}</span>`).join('')}</div>
+      <p class="center">Vies : <b>${vies}</b></p>
+      <div class="clavier">${ALPHA.map(c => `<button type="button" class="touche" data-c="${c}" ${tapees.has(c) ? 'disabled' : ''}>${c}</button>`).join('')}</div>
+      <div class="erreur" id="e-p"></div>`;
+    z.querySelectorAll('.touche').forEach(b => b.addEventListener('click', () => essayer(b.dataset.c)));
+  };
+  const essayer = c => {
+    tapees.add(c);
+    const h = sha256Hex(norm(c));
+    let trouve = false;
+    n.lettres.forEach((x, i) => { if (x === h) { revele[i] = c; trouve = true; } });
+    if (!trouve) vies--;
+    if (revele.every(Boolean)) { dessiner(); setTimeout(niveauReussi, 500); return; }
+    if (vies <= 0) {
+      dessiner();
+      $('e-p').textContent = 'Plus de vies. Le mot repart de zéro.';
+      setTimeout(() => { if (etat.ouvert !== null) ecranPendu(n); }, 1500);
+      return;
+    }
+    dessiner();
+    if (!trouve) $('e-p').textContent = 'Cette lettre n\'est pas dans le mot.';
+  };
+  dessiner();
+}
+
+/* ============ LUMIÈRES (tout éteindre) ============ */
+function ecranLumieres(n) {
+  const S = n.taille;
+  const appuyer = (e, i) => {
+    const r = Math.floor(i / S), c = i % S;
+    [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([a, b]) => {
+      if (a >= 0 && a < S && b >= 0 && b < S) e[a * S + b] ^= 1;
+    });
+  };
+  // Mélange depuis l'état éteint : le puzzle reste toujours soluble
+  let e;
+  do {
+    e = Array(S * S).fill(0);
+    for (let k = 0; k < n.melanges; k++) appuyer(e, aleat(0, S * S - 1));
+  } while (e.every(x => x === 0));
+  $('zone-niveau').innerHTML = `<p>${n.q}</p><div class="lum-grille" id="g-l" style="grid-template-columns:repeat(${S},1fr)"></div>`;
+  const dessiner = () => {
+    const g = $('g-l');
+    if (!g) return;
+    g.innerHTML = '';
+    e.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'lum' + (v ? ' on' : '');
+      d.addEventListener('click', () => {
+        appuyer(e, i); dessiner();
+        if (e.every(x => x === 0)) setTimeout(niveauReussi, 500);
+      });
+      g.appendChild(d);
+    });
+  };
+  dessiner();
+}
+
+/* ============ CODE (type mastermind) ============ */
+function ecranCode(n) {
+  const secret = [...Array(n.pos)].map(() => aleat(0, n.couleurs.length - 1));
+  const essais = [];
+  let courant = Array(n.pos).fill(0);
+  const z = $('zone-niveau');
+  const retour = (proposition) => {
+    let bien = 0; const cS = {}, cP = {};
+    proposition.forEach((v, i) => { if (v === secret[i]) bien++; else { cP[v] = (cP[v] || 0) + 1; cS[secret[i]] = (cS[secret[i]] || 0) + 1; } });
+    let mal = 0; for (const k in cP) mal += Math.min(cP[k], cS[k] || 0);
+    return { bien, mal };
+  };
+  const dessiner = () => {
+    const lignes = essais.map(e => `<div class="code-ligne">${e.p.map(v => `<span class="code-slot" style="background:${n.couleurs[v]};cursor:default"></span>`).join('')}<span class="code-retour">● ${e.r.bien} ○ ${e.r.mal}</span></div>`).join('');
+    z.innerHTML = `
+      <p>${n.q}</p>
+      <p class="center">Essais : <b>${essais.length}</b> / ${n.essais}</p>
+      ${lignes}
+      <div class="code-ligne" id="ligne">${courant.map((v, i) => `<button type="button" class="code-slot" data-i="${i}" style="background:${n.couleurs[v]}"></button>`).join('')}</div>
+      <p class="center"><button type="button" id="b-code">Valider cette combinaison</button></p>
+      <div class="erreur" id="e-code"></div>`;
+    z.querySelectorAll('.code-slot[data-i]').forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.i; courant[i] = (courant[i] + 1) % n.couleurs.length; dessiner();
+    }));
+    $('b-code').addEventListener('click', () => {
+      const r = retour(courant);
+      essais.push({ p: courant.slice(), r });
+      if (r.bien === n.pos) { dessiner(); setTimeout(niveauReussi, 500); return; }
+      if (essais.length >= n.essais) {
+        dessiner();
+        $('e-code').textContent = 'Plus d\'essais. Le code change, on recommence.';
+        setTimeout(() => { if (etat.ouvert !== null) ecranCode(n); }, 1800);
+        return;
+      }
+      courant = Array(n.pos).fill(0);
+      dessiner();
+    });
+  };
+  dessiner();
+}
+
+/* ============ INTRUS (trouver les différents) ============ */
+function ecranIntrus(n) {
+  const total = n.taille * n.taille;
+  const pos = melanger([...Array(total).keys()]).slice(0, n.nombre);
+  const cases = [...Array(total)].map((_, i) => pos.includes(i) ? n.intrus : n.base);
+  const trouves = new Set();
+  $('zone-niveau').innerHTML = `<p>${n.q}</p><div class="intrus-grille" id="g-i"></div><p class="center">Intrus trouvés : <b id="n-i">0</b> / ${n.nombre}</p><div class="erreur" id="e-i"></div>`;
+  const g = $('g-i');
+  cases.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'intrus-case';
+    d.textContent = c;
+    d.addEventListener('click', () => {
+      if (trouves.has(i)) return;
+      if (pos.includes(i)) {
+        trouves.add(i); d.classList.add('ok');
+        $('n-i').textContent = trouves.size;
+        $('e-i').textContent = '';
+        if (trouves.size === n.nombre) setTimeout(niveauReussi, 500);
+      } else {
+        $('e-i').textContent = "Ce n'est pas un intrus. Regarde de plus près.";
+      }
+    });
+    g.appendChild(d);
+  });
+}
+
+/* ============ ORDRE (chronologie) ============ */
+function ecranOrdre(n) {
+  const items = melanger(n.items.map((t, i) => ({ t, i })));
+  let suivant = 0;
+  const z = $('zone-niveau');
+  const dessiner = () => {
+    z.innerHTML = `<p>${n.q}</p><div class="ordre-choix">${items.map((it, k) => it.fait ? '' : `<button type="button" class="ordre-btn" data-k="${k}">${it.t}</button>`).join('')}</div><div class="erreur" id="e-o"></div>`;
+    z.querySelectorAll('.ordre-btn').forEach(b => b.addEventListener('click', () => {
+      const it = items[+b.dataset.k];
+      if (it.i === suivant) {
+        it.fait = true; suivant++;
+        if (suivant === n.items.length) { dessiner(); setTimeout(niveauReussi, 500); return; }
+        dessiner();
+        $('e-o').className = 'ok'; $('e-o').textContent = 'Bon ordre, continue.';
+      } else {
+        items.forEach(x => x.fait = false); suivant = 0;
+        dessiner();
+        $('e-o').className = 'erreur'; $('e-o').textContent = 'Pas dans cet ordre. On repart du début.';
+      }
+    }));
+  };
+  dessiner();
+}
+
+/* ============ ATTRAPE (flocons) ============ */
+function ecranAttrape(n) {
+  const gen = (etat.gen = (etat.gen || 0) + 1);
+  $('zone-niveau').innerHTML = `<p>${n.q}</p><p class="center">Attrapés : <b id="a-n">0</b> / ${n.objectif} · Ratés : <b id="a-r">0</b> / ${n.tolerance}</p><div class="aire" id="aire"></div><div class="erreur" id="e-a"></div>`;
+  const aire = $('aire');
+  let attrapes = 0, rates = 0, lances = 0;
+  const finir = ok => {
+    if (ok) setTimeout(niveauReussi, 300);
+    else {
+      $('e-a').textContent = 'Trop de flocons ratés. On recommence.';
+      setTimeout(() => { if (etat.ouvert !== null && etat.gen === gen) ecranAttrape(n); }, 1600);
+    }
+  };
+  let fini = false;
+  const lancer = () => {
+    if (fini || etat.gen !== gen || etat.ouvert === null) return;
+    if (lances >= n.total) return;
+    lances++;
+    const d = document.createElement('div');
+    d.className = 'flocon';
+    d.textContent = '❄';
+    d.style.left = aleat(5, 85) + '%';
+    d.style.top = aleat(5, 75) + '%';
+    let actif = true;
+    d.addEventListener('click', () => {
+      if (!actif || fini) return;
+      actif = false; attrapes++; $('a-n').textContent = attrapes; d.remove();
+      if (attrapes >= n.objectif) { fini = true; finir(true); }
+    });
+    aire.appendChild(d);
+    setTimeout(() => {
+      if (!actif) return;
+      actif = false; d.remove();
+      rates++; $('a-r').textContent = rates;
+      if (rates > n.tolerance && !fini) { fini = true; finir(false); }
+    }, n.visible);
+    setTimeout(lancer, n.intervalle);
+  };
+  lancer();
+}
+
+/* ============ GRILLE FINALE ============ */
+function melanger(tab) {
+  const t = tab.slice();
+  for (let i = t.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [t[i], t[j]] = [t[j], t[i]];
+  }
+  return t;
+}
+function gagnerGrille(n) {
+  etat.grille = null;
+  sauver();
+  niveauReussi(2);
+}
+const SEUIL_GRILLE = 22; // bonnes réponses nécessaires pour débloquer le cadeau (ou deviner l'image)
+const COUT_GRILLE = 15;  // étoiles pour débloquer le cadeau sans atteindre le seuil
+function ecranGrille(n) {
+  if (!etat.grille || !etat.grille.qs) {
+    etat.grille = { qs: melanger([...Array(n.questions.length).keys()]).slice(0, 30), qi: 0, bonnes: 0, revele: [], ordre: melanger([...Array(n.cases).keys()]), flash: null, bilan: false };
+  }
+  const g = etat.grille;
+  if (g.bilan) return ecranBilanGrille(n);
+  const q = n.questions[g.qs[g.qi]];
+  const cases = [...Array(n.cases)].map((_, i) => `<div class="cache${g.revele.includes(i) ? ' ouvert' : ''}"></div>`).join('');
+  // Question à choix multiples : les choix sont affichés, une seule réponse est acceptée
+  const saisie = q.choix
+    ? `<div class="choix">${q.choix.map((c, i) => `<button type="button" class="choix-btn" data-i="${i}">${c}</button>`).join('')}</div>`
+    : `<form id="f-g" autocomplete="off"><input id="r-g" placeholder="Ta réponse" required><div class="row"><button type="submit">Valider</button></div></form>`;
+  const flash = g.flash ? `<p class="${g.flash.ok ? 'ok' : 'erreur'}">${g.flash.texte}</p>` : '';
+  g.flash = null;
+  $('zone-niveau').innerHTML = `
+    <div class="grille-img" style="background-image:url('${n.image}')"><div class="grille-cache">${cases}</div></div>
+    <p class="center" style="margin-top:10px">Bonnes réponses : <b>${g.bonnes}</b> / ${SEUIL_GRILLE} nécessaires</p>
+    <p class="kicker" style="color:#8a6a2a">Question ${g.qi + 1} sur ${g.qs.length}</p>
+    ${flash}
+    ${q.image ? `<img src="${q.image}" alt="" style="width:100%;border-radius:12px;margin:6px 0">` : ''}
+    <p>${q.q}</p>
+    ${saisie}
+    <div class="erreur" id="e-g"></div>
+    ${blocDevine()}`;
+  // Une seule tentative par question : une erreur passe à la suivante
+  const traiter = valeur => {
+    const juste = estBonne(valeur, q.rep);
+    if (juste) { g.bonnes++; g.revele.push(g.ordre[g.revele.length]); }
+    g.flash = juste ? { ok: true, texte: 'Bonne réponse !' } : { ok: false, texte: 'Ce n\'est pas la bonne réponse.' };
+    g.qi++;
+    if (g.bonnes >= SEUIL_GRILLE) return gagnerGrille(n);
+    if (g.qi >= g.qs.length) g.bilan = true;
+    sauver();
+    ecranGrille(n);
+  };
+  if (q.choix) {
+    document.querySelectorAll('.choix-btn').forEach(b =>
+      b.addEventListener('click', () => traiter(q.choix[parseInt(b.dataset.i, 10)])));
+  } else {
+    $('f-g').addEventListener('submit', ev => { ev.preventDefault(); traiter($('r-g').value); });
+  }
+  branchDevine(n);
+}
+// Bloc « deviner le cadeau à partir de l'image »
+function blocDevine() {
+  return `<hr style="border:0;border-top:1px dashed #c9a660;margin:14px 0">
+    <p><b>Tu crois avoir deviné le cadeau ?</b></p>
+    <form id="f-devine" autocomplete="off">
+      <input id="r-devine" placeholder="Le cadeau est…">
+      <div class="row"><button type="submit" class="ghost">Je devine</button></div>
+    </form>
+    <div class="erreur" id="e-devine"></div>`;
+}
+function branchDevine(n) {
+  const f = $('f-devine');
+  if (!f) return;
+  f.addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (estBonne($('r-devine').value.replace(/^\s*(le|la|les|l'|un|une|du|de|des)\s*/i, ''), n.devine)) gagnerGrille(n);
+    else $('e-devine').textContent = "Ce n'est pas ça. Regarde bien l'image, ou réponds aux questions.";
+  });
+}
+function ecranBilanGrille(n) {
+  const g = etat.grille;
+  const cases = [...Array(n.cases)].map((_, i) => `<div class="cache${g.revele.includes(i) ? ' ouvert' : ''}"></div>`).join('');
+  $('zone-niveau').innerHTML = `
+    <div class="grille-img" style="background-image:url('${n.image}')"><div class="grille-cache">${cases}</div></div>
+    <p class="center" style="margin-top:10px">Tu as <b>${g.bonnes}</b> bonne(s) réponse(s) sur ${g.qs.length}. Il&nbsp;en&nbsp;fallait&nbsp;${SEUIL_GRILLE}.</p>
+    <div class="center" style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:12px">
+      <button type="button" id="b-debloque"${etat.etoiles >= COUT_GRILLE ? '' : ' disabled'}>Débloquer pour ${COUT_GRILLE} ★</button>
+      <button type="button" id="b-retente" class="ghost">Recommencer avec d'autres questions</button>
+    </div>
+    <p class="center">Tu as ${etat.etoiles} ★.</p>
+    <div class="erreur" id="e-bilan"></div>
+    ${blocDevine()}`;
+  $('b-debloque').addEventListener('click', () => {
+    if (etat.etoiles < COUT_GRILLE) { $('e-bilan').textContent = `Il te faut ${COUT_GRILLE} étoiles.`; return; }
+    etat.etoiles -= COUT_GRILLE;
+    gagnerGrille(n);
+  });
+  $('b-retente').addEventListener('click', () => { etat.grille = null; sauver(); ecranGrille(n); });
+  branchDevine(n);
+}
+$('fin-cadeau').innerHTML = MONDE.fin;
+
+/* ============ BYPASS ============ */
+$('btn-lettre').addEventListener('click', () => {
+  $('form-lettre').classList.toggle('hidden');
+  $('code-lettre').focus();
+});
+$('form-lettre').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (sha256Hex(norm($('code-lettre').value)) === BYPASS) {
+    $('code-lettre').value = '';
+    $('retour-lettre').className = 'ok';
+    $('retour-lettre').textContent = 'Passage accordé.';
+    setTimeout(() => {
+      $('retour-lettre').textContent = '';
+      if (etat.fini) return;
+      if (etat.ouvert !== null) { niveauReussi(0); return; }
+      etat.dispoA = 0; sauver(); rendreCarte();
+    }, 400);
+  } else {
+    $('retour-lettre').className = 'erreur';
+    $('retour-lettre').textContent = 'Rien à faire ici.';
+  }
+});
+
+/* ============ DÉMARRAGE ============ */
+if (etat.fini) montrer('ecran-fin');
+else if (etat.ouvert !== null) afficherNiveau();
+else rendreCarte();
+</script>
+</body>
+</html>
