@@ -985,6 +985,7 @@ const MONDE = {
 
 
 const BYPASS = "0f20a0190d87a4c4659060f79fec24fb0bef76808950c6b8fd4b52daf7fc23d5";
+const ROOKIE = "d70f6838cce70ead390fb1f1d7055aa93171b72ff492f8c9e5b082134b58504c";
 
 /* ============ OUTILS ============ */
 const $ = id => document.getElementById(id);
@@ -1627,6 +1628,14 @@ $('btn-lettre').addEventListener('click', () => {
 });
 $('form-lettre').addEventListener('submit', async ev => {
   ev.preventDefault();
+  if (sha256Hex(norm($('code-lettre').value)) === ROOKIE) {
+    $('code-lettre').value = '';
+    $('retour-lettre').className = 'ok';
+    if (Date.now() < etat.dispoA) { etat.dispoA = 0; sauver(); rendreCarte(); $('retour-lettre').textContent = 'Attente supprimée.'; }
+    else { $('retour-lettre').textContent = 'Aucune attente en cours.'; }
+    setTimeout(() => { $('retour-lettre').textContent = ''; }, 2500);
+    return;
+  }
   if (sha256Hex(norm($('code-lettre').value)) === BYPASS) {
     $('code-lettre').value = '';
     $('retour-lettre').className = 'ok';
